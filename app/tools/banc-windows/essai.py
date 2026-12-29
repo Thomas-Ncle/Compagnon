@@ -121,11 +121,21 @@ if t:
 invoke("move_mouse", x=700, y=300)
 p = W.POINT(); U.GetCursorPos(ctypes.byref(p)); check("déplacer la souris", lambda: (p.x, p.y) == (700, 300), 1)
 check("sans lecteur, pas de musique", lambda: invoke("music") is False, 1)
-player = subprocess.Popen(["powershell", "-NoProfile", "-Command", """
+PLAYER = ["powershell", "-NoProfile", "-Command", """
 [void][Windows.Media.Playback.MediaPlayer,Windows.Media,ContentType=WindowsRuntime];[void][Windows.Media.MediaPlaybackStatus,Windows.Media,ContentType=WindowsRuntime]
 $p=[Windows.Media.Playback.MediaPlayer]::new();$p.CommandManager.IsEnabled=$false # sans carte son, il ne jouerait pas : on déclare l'état
 $c=$p.SystemMediaTransportControls;$c.IsEnabled=$true;$c.IsPlayEnabled=$true;$c.IsPauseEnabled=$true
-$c.DisplayUpdater.Type='Music';$c.DisplayUpdater.MusicProperties.Title='Essai';$c.DisplayUpdater.Update();$c.PlaybackStatus='Playing';Start-Sleep 60"""])
+$c.DisplayUpdater.Type='Music';$c.DisplayUpdater.MusicProperties.Title='Essai';$c.DisplayUpdater.Update();$c.PlaybackStatus='Playing';'lecteur '+$c.PlaybackStatus;Start-Sleep 60"""]
+def heard(seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        if invoke("music") is True: return True
+        time.sleep(.2)
+    return False
+player = subprocess.Popen(PLAYER)
+if not heard(25): # le faux lecteur ne démarre pas toujours sur ces machines : un second essai départage
+    print("faux lecteur sans effet, code de sortie :", player.poll(), "; on en lance un autre", flush=True)
+    player.kill(); player = subprocess.Popen(PLAYER)
 check("un lecteur joue : la musique est détectée", lambda: invoke("music") is True, 25); player.kill()
 check("puis il s'arrête", lambda: invoke("music") is False, 8)
 invoke("open_posters")
