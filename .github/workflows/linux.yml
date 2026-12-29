@@ -1,0 +1,65 @@
+# Compile la version Linux avec les compagnons originaux, puis rejoue les essais dans un GNOME sans écran.
+# Même Ubuntu que l'ordinateur de développement : l'extension et le banc demandent GNOME 50.
+name: Linux
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"] # pas les étiquettes : publier.yml s'en charge
+    paths: [".github/workflows/linux.yml", "Makefile", "app/src/**", "app/test/**", "app/src-tauri/**", "app/web/**", "app/gnome-extension/**", "app/tools/banc-gnome/**", "app/icone.png", "app/package-lock.json"]
+permissions:
+  contents: read
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compiler:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            app/src-tauri/target
+          key: linux-${{ hashFiles('app/src-tauri/Cargo.lock') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev
+      - run: make compiler
+      - uses: actions/upload-artifact@v4
+        with: { name: programme-linux, path: app/src-tauri/target/release/compagnon, retention-days: 3 }
+  essayer:
+    needs: compiler
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: # deux moitiés de même durée ; « tour » et « liens » demandent des fichiers absents du dépôt
+          - { serie: 1, essais: "full glisser betises chambre info sommeil musique barre fusee" }
+          - { serie: 2, essais: "menu accroche discret reglages compagnons duel ecrans" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: programme-linux, path: app/src-tauri/target/release }
+      - run: chmod +x app/src-tauri/target/release/compagnon
+      # Le téléchargement reste parfois figé : on le coupe et on le reprend, puis on installe.
+      - run: |
+          for essai in 1 2 3; do sudo timeout 150 sh -c "apt-get update -qq && apt-get install -y -qq -d --no-install-recommends $PAQUETS" && break; done
+          sudo apt-get install -y -qq --no-install-recommends $PAQUETS
+        timeout-minutes: 10
+        env:
+          PAQUETS: >-
+            gnome-shell gnome-shell-ubuntu-extensions xwayland dbus-daemon libglib2.0-bin libgl1-mesa-dri fonts-dejavu-core
+            libwebkit2gtk-4.1-0 gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+            python3-gi gir1.2-gtk-3.0 python3-pil
+      - run: make essais ESSAIS="${{ matrix.essais }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-linux-${{ matrix.serie }}
+          path: |
+            app/tools/banc-gnome/*.png
+            app/tools/banc-gnome/*.log
+          retention-days: 3

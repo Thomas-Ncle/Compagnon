@@ -1,0 +1,1 @@
+{ "identifier": "default", "windows": ["main", "room", "tower", "settings"], "permissions": ["core:default"] }

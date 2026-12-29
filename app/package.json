@@ -1,0 +1,16 @@
+{
+  "name": "compagnon",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "check": "tsc --noEmit",
+    "build": "esbuild src/main.ts src/room.ts src/tower.ts src/settings-page.ts --bundle --format=iife --target=safari16 --outdir=web"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

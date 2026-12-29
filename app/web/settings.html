@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Réglages du compagnon</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d5dbe3, #3a4350); --soft: light-dark(#5a6572, #a3adba); --blue: light-dark(#0070c0, #5cb4f2); }
+  body { margin: 0; padding: 20px 26px 28px; font: 15px/1.45 system-ui, sans-serif; background: light-dark(#fbfcfe, #1d2229); color: light-dark(#1c2530, #e8ecf1); accent-color: var(--blue); }
+  body.robot { --blue: light-dark(#1d7a70, #5fd0c0); }
+  body.renard { --blue: light-dark(#b8430f, #ff9d6b); }
+  body.gribouille { --blue: light-dark(#22447e, #8fb2f0); }
+  body.virgule { --blue: light-dark(#7a2d63, #e39acb); }
+  #portrait { width: 60px; height: 60px; }
+  h2 { font-size: 15px; margin: 26px 0 4px; color: var(--blue); }
+  h2:first-of-type { margin-top: 0; }
+  .row { display: flex; align-items: center; gap: 14px; min-height: 40px; border-bottom: 1px solid var(--line); }
+  .row > span { flex: 1; }
+  small { display: block; color: var(--soft); font-size: 12.5px; }
+  input[type=range] { width: 170px; }
+  input[type=checkbox] { width: 18px; height: 18px; }
+  output { min-width: 52px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  select, button { font: inherit; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); background: light-dark(#fff, #2a313b); color: inherit; }
+  .walls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
+  .walls label { position: relative; cursor: pointer; }
+  .walls input { position: absolute; opacity: 0; }
+  .walls img { display: block; width: 100%; border-radius: 6px; outline: 1px solid var(--line); }
+  .walls :checked + img { outline: 3px solid var(--blue); }
+  .walls :focus-visible + img, :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  #bridge { padding: 10px 13px; margin: 0 0 20px; border-radius: 6px; background: light-dark(#fff2d6, #463a1f); }
+  #status { color: light-dark(#b3261e, #ff9d94); }
+</style>
+<p id="bridge" hidden><span id="reason">L'extension GNOME n'est pas active</span> : {nom} ne voit ni la souris, ni les fenêtres, ni le plein écran, ni « Ne pas déranger ».</p>
+<form>
+  <h2>Compagnon</h2>
+  <label class="row"><canvas id="portrait" width="120" height="120" aria-hidden="true"></canvas><span>Qui vit sur ton bureau ?<small>{devise}</small></span><select name="companion">
+    <option value="robot">Boulon, le petit robot</option><option value="renard">Pliou, le renard en origami</option><option value="gribouille">Gribouille, le bonhomme bâton</option><option value="virgule">Virgule, l'acrobate bâton</option><option value="perso"></option></select></label>
+
+  <label class="row" id="duel"><span>Mode bataille<small>« Fais ton show » : vaisseaux, épées de lumière ou comètes</small></span><input type="checkbox" name="duel"></label>
+
+  <h2>Apparence et son</h2>
+  <label class="row"><span>Taille</span><input type="range" name="size" min="0.6" max="1.5" step="0.1"><output for="size"></output></label>
+  <label class="row"><span>Sons</span><input type="checkbox" name="sound"></label>
+  <label class="row"><span>Volume</span><input type="range" name="volume" min="0" max="1" step="0.05"><output for="volume"></output></label>
+
+  <h2>Quand ne pas déranger</h2>
+  <label class="row"><span>Une fenêtre est en plein écran</span><select name="fullscreen">
+    <option value="hide">{Il} disparaît</option><option value="room">{Il} va dans sa chambre</option>
+    <option value="sleep">{Il} {dort} sans bruit</option><option value="ignore">{Il} ne change rien</option></select></label>
+  <label class="row"><span>« Ne pas déranger » est activé</span><select name="dnd">
+    <option value="hide">{Il} disparaît</option><option value="room">{Il} va dans sa chambre</option>
+    <option value="sleep">{Il} {dort} sans bruit</option><option value="ignore">{Il} ne change rien</option></select></label>
+  <label class="row"><span>{nuit}<small>De 22 h à 7 h</small></span><input type="checkbox" name="night"></label>
+
+  <h2>Bêtises de {nom}</h2>
+  <label class="row"><span>Fréquence</span><select name="mischief" data-number>
+    <option value="0">Jamais</option><option value="0.4">Rarement</option><option value="1">Normalement</option><option value="2">Tout le temps</option></select></label>
+  <label class="row"><span>Grimper aux murs et au plafond</span><input type="checkbox" name="tricks.walls"></label>
+  <label class="row"><span>Escalader l'écran</span><input type="checkbox" name="tricks.screen"></label>
+  <label class="row"><span>Sauter vers la souris</span><input type="checkbox" name="tricks.jump"></label>
+  <label class="row"><span>Attraper et manger la souris<small>Déplace vraiment ton curseur</small></span><input type="checkbox" name="tricks.mouse"></label>
+  <label class="row"><span>Tirer et pousser les fenêtres<small>Déplace vraiment tes fenêtres</small></span><input type="checkbox" name="tricks.window"></label>
+
+  <h2>Réactions de {nom}</h2>
+  <label class="row"><span>{danse}</span><input type="checkbox" name="dance"></label>
+  <label class="row"><span>Saluer à ton retour<small>Après 5 minutes d'absence</small></span><input type="checkbox" name="greet"></label>
+  <label class="row"><span>Suivre la souris d'un écran à l'autre</span><input type="checkbox" name="follow"></label>
+
+  <h2>{chambre}</h2>
+  <div class="walls" role="radiogroup" aria-label="Papier peint">
+    <label><input type="radio" name="walls" value="0" aria-label="Premier"><img alt=""></label>
+    <label><input type="radio" name="walls" value="1" aria-label="Deuxième"><img alt=""></label>
+    <label><input type="radio" name="walls" value="2" aria-label="Troisième"><img alt=""></label>
+    <label><input type="radio" name="walls" value="3" aria-label="Quatrième"><img alt=""></label>
+  </div>
+  <div class="row"><span>Affiches<small>Dépose tes images JPG, PNG ou WebP dans ce dossier</small></span><button type="button" id="folder">Ouvrir le dossier</button></div>
+
+  <h2>Démarrage</h2>
+  <label class="row"><span>Lancer {nom} à l'ouverture de session</span><input type="checkbox" id="autostart"></label>
+  <p id="status" role="status"></p>
+</form>
+<script src="settings-page.js"></script>
+</html>

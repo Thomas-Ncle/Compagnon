@@ -1,0 +1,116 @@
+# Publie une version quand une étiquette « v1.2.3 » est envoyée : construit les paquets avec les compagnons originaux,
+# installe et essaie chacun, puis crée la publication. Un seul échec, et rien n'est publié.
+name: Publier
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04 # la plus ancienne : le programme marche ensuite sur les distributions plus récentes
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: '[ "v$(sed -n "s/^version = \"\(.*\)\"/\1/p" app/src-tauri/Cargo.toml | head -1)" = "$GITHUB_REF_NAME" ] || { echo "L étiquette ne correspond pas à la version de Cargo.toml"; exit 1; }'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev rpm
+      - run: make compiler && make paquets
+      - uses: actions/upload-artifact@v4
+        with: { name: paquets-linux, path: publication, retention-days: 3 }
+  windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-mingw-w64-x86-64 python3-pil nsis
+      - run: make windows-installateur
+      - uses: actions/upload-artifact@v4
+        with: { name: paquets-windows, path: publication, retention-days: 3 }
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q pillow pyobjc-framework-Cocoa pyobjc-framework-Quartz pyobjc-framework-ApplicationServices && echo "$RUNNER_TEMP/py/bin" >> "$GITHUB_PATH"
+      - run: mkdir publication && make originaux && make macos DMG="publication/Compagnon-${GITHUB_REF_NAME#v}-macos.dmg"
+      - run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/dmg publication/*.dmg
+          mkdir essai && cp -R /tmp/dmg/Compagnon.app essai/ && hdiutil detach /tmp/dmg
+          lipo -archs essai/Compagnon.app/Contents/MacOS/compagnon
+          python app/tools/banc-macos/essai.py essai/Compagnon.app captures
+        timeout-minutes: 8
+      - uses: actions/upload-artifact@v4
+        with: { name: paquets-macos, path: publication, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures-macos, path: captures, retention-days: 3 }
+  essai-deb:
+    needs: linux
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: paquets-linux, path: publication }
+      - run: |
+          for essai in 1 2 3; do sudo timeout 150 sh -c "apt-get update -qq && apt-get install -y -qq -d --no-install-recommends $PAQUETS" && break; done
+          sudo apt-get install -y -qq --no-install-recommends $PAQUETS ./publication/*.deb
+          dpkg -L compagnon
+          mkdir -p app/src-tauri/target/release && cp /usr/bin/compagnon app/src-tauri/target/release/
+        env:
+          PAQUETS: >-
+            gnome-shell gnome-shell-ubuntu-extensions xwayland dbus-daemon libglib2.0-bin libgl1-mesa-dri fonts-dejavu-core
+            gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good python3-gi gir1.2-gtk-3.0 python3-pil
+      - run: make essais ESSAIS="full menu chambre reglages compagnons"
+      - run: sudo apt-get remove -y -qq compagnon && [ ! -e /usr/bin/compagnon ]
+  essai-rpm:
+    needs: linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: paquets-linux, path: publication }
+      # S'installe sur Fedora et y trouve toutes ses bibliothèques ; sans bureau, il n'est pas lancé.
+      - run: docker run --rm -v "$PWD/publication:/p" fedora:latest sh -c 'cat /etc/fedora-release && dnf install -y -q /p/*.rpm && rpm -ql compagnon && ldd /usr/bin/compagnon > /tmp/l && ! grep "not found" /tmp/l'
+  essai-windows:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: paquets-windows, path: publication }
+      - run: pip install -q pillow psutil websocket-client
+      - run: |
+          Start-Process -Wait (Get-Item publication/*installateur.exe) /S
+          Get-ChildItem "$env:LOCALAPPDATA/Programs/Compagnon"
+          python app/tools/banc-windows/essai.py "$env:LOCALAPPDATA/Programs/Compagnon/Compagnon.exe" captures
+        env: { PYTHONIOENCODING: utf-8 }
+      - run: |
+          Start-Process -Wait "$env:LOCALAPPDATA/Programs/Compagnon/Desinstaller.exe" /S; Start-Sleep 5
+          if (Test-Path "$env:LOCALAPPDATA/Programs/Compagnon/Compagnon.exe") { throw "toujours là" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures-windows, path: captures, retention-days: 3 }
+  publier:
+    needs: [linux, windows, macos, essai-deb, essai-rpm, essai-windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: paquets-*, path: publication, merge-multiple: true }
+      - run: |
+          version=${GITHUB_REF_NAME#v}
+          git archive --format=tar.gz --prefix="compagnon-$version/" -o "publication/compagnon-$version-sources.tar.gz" HEAD
+          cd publication && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Compagnon $version" --notes-file ../docs/publication.md ./*
+        env:
+          GH_TOKEN: ${{ github.token }}

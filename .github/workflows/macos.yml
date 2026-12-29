@@ -1,0 +1,37 @@
+# Compile la version macOS avec les compagnons originaux, puis l'essaie sur un vrai Mac.
+# Les minutes de Mac coûtent dix fois celles de Linux : une seule machine, et Apple Silicon seulement.
+# Lancé à la main (« Run workflow »), il crée aussi l'application pour les Mac Intel.
+name: macOS
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"] # pas les étiquettes : publier.yml s'en charge
+    paths: [".github/workflows/macos.yml", "Makefile", "app/src/**", "app/src-tauri/**", "app/web/**", "app/tools/banc-macos/**", "app/tools/paquet-macos.py", "app/icone.png", "app/package-lock.json"]
+permissions:
+  contents: read
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  essayer:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            app/src-tauri/target
+          key: macos-${{ github.event_name }}-${{ hashFiles('app/src-tauri/Cargo.lock') }}
+      - run: python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q pillow pyobjc-framework-Cocoa pyobjc-framework-Quartz pyobjc-framework-ApplicationServices && echo "$RUNNER_TEMP/py/bin" >> "$GITHUB_PATH"
+      - run: make macos CIBLES_MACOS="${{ github.event_name == 'workflow_dispatch' && 'aarch64-apple-darwin x86_64-apple-darwin' || 'aarch64-apple-darwin' }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: Compagnon-macos, path: Compagnon-macos.zip, retention-days: 7 }
+      - run: ditto -x -k Compagnon-macos.zip essai && python app/tools/banc-macos/essai.py essai/Compagnon/Compagnon.app captures
+        timeout-minutes: 8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures-macos, path: captures, retention-days: 3 }

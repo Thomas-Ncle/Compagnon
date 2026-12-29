@@ -1,0 +1,10 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+web/main.js
+web/room.js
+web/tower.js
+web/settings-page.js
+tools/banc-gnome/iso/
+tools/banc-gnome/*.log
+tools/banc-gnome/*.png

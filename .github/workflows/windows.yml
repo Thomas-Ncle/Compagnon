@@ -1,0 +1,44 @@
+# Compile la version Windows avec les compagnons originaux, puis l'essaie sur un vrai Windows.
+name: Windows
+on:
+  push:
+    branches: ["**"] # pas les étiquettes : publier.yml s'en charge
+    paths: [".github/workflows/windows.yml", "Makefile", "app/src/**", "app/src-tauri/**", "app/web/**", "app/tools/banc-windows/**", "app/icone.png", "app/package-lock.json"]
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compiler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            app/src-tauri/target
+          key: windows-${{ hashFiles('app/src-tauri/Cargo.lock') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-mingw-w64-x86-64 python3-pil
+      - run: make windows
+      - uses: actions/upload-artifact@v4
+        with: { name: essai-sans-images, path: Compagnon-windows.zip, retention-days: 3 }
+  essayer:
+    needs: compiler
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: essai-sans-images }
+      - run: Expand-Archive Compagnon-windows.zip .
+      - run: pip install -q pillow psutil websocket-client
+      - run: python app/tools/banc-windows/essai.py "Compagnon/Compagnon.exe" captures
+        env: { PYTHONIOENCODING: utf-8 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures, path: captures, retention-days: 3 }

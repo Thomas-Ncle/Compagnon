@@ -1,0 +1,7 @@
+{
+  "uuid": "compagnon@local",
+  "name": "Compagnon",
+  "description": "Indique au compagnon où sont la souris et les fenêtres.",
+  "shell-version": ["50"],
+  "version-name": "0.1"
+}
