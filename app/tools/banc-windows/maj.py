@@ -1,5 +1,5 @@
 # Mise à jour sous Windows : l'installateur pose l'ancienne version, qui se remplace par la nouvelle. python maj.py ancien.exe dossier-du-site
-import glob, json, os, subprocess, sys, time, urllib.request, winreg
+import glob, json, os, shutil, subprocess, sys, time, urllib.request, winreg
 import psutil, websocket
 OLD, SITE = map(os.path.abspath, sys.argv[1:])
 FOLDER = os.path.join(os.environ["LOCALAPPDATA"], "Programs", "Compagnon"); EXE = os.path.join(FOLDER, "Compagnon.exe")
@@ -44,5 +44,17 @@ check("l'ancien se ferme", lambda: app.poll() is not None, 20)
 check("la nouvelle version est installée", lambda: version() == "99.0.0", 40)
 check("le nouveau programme démarre", lambda: running() and app.pid not in running(), 20)
 check("il répond", lambda: invoke("version"), 30)
+for p in running(): psutil.Process(p).kill()
+
+# Une copie venue du .zip : la mise à jour installe le programme et lui confie le lancement automatique.
+time.sleep(2); copy = os.path.join(os.environ["TEMP"], "copie"); shutil.copytree(FOLDER, copy, dirs_exist_ok=True)
+os.remove(copy + "/Desinstaller.exe"); os.remove(EXE); RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
+with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN) as k: winreg.SetValueEx(k, "Compagnon", 0, winreg.REG_SZ, f'"{copy}\\Compagnon.exe"')
+app = subprocess.Popen([copy + "/Compagnon.exe"])
+check("la copie du .zip trouve la nouvelle version", lambda: look()["auto"], 40)
+try: print(invoke("install_update"))
+except Exception as e: print("la page s'est fermée :", type(e).__name__)
+check("la version installée prend sa place", lambda: [psutil.Process(p).exe().lower() for p in running()] == [EXE.lower()], 60)
+with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN) as k: check("et le lancement automatique", lambda: winreg.QueryValueEx(k, "Compagnon")[0] == f'"{EXE}"', 1)
 for p in running(): psutil.Process(p).kill()
 site.kill(); print("Échecs :", failures or "aucun"); sys.exit(bool(failures))

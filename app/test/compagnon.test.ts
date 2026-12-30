@@ -434,3 +434,17 @@ test("posé juste au-dessus d'une fenêtre ou lancé, il ne s'accroche pas", () 
   thrown.mouseUp();
   assert.ok(!thrown.hanging);
 });
+
+test("il s'écarte du bord pour que son panneau reste lisible", () => {
+  const w = world(5), s = new Compagnon(w, seeded(3));
+  s.mischief = 0;
+  s.pos.x = 5;
+  let shown = false;
+  for (let i = 0; i < 400 && !shown; i++) {
+    s.tick(w);
+    s.tell();
+    shown = s.anim?.name === "panneau";
+  }
+  assert.ok(shown);
+  assert.ok(s.pos.x >= 90, `x = ${s.pos.x}`);
+});

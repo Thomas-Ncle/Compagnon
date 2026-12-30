@@ -24,7 +24,7 @@ def search(e, ok, depth=0):
             found = search(child, ok, depth + 1)
             if found: return found
 def page(): return next((w for w in attribute(AXUIElementCreateApplication(app.pid), "AXWindows") or [] if attribute(w, "AXTitle") == "Réglages du compagnon"), None)
-def button(): return search(page(), lambda e: attribute(e, "AXRole") == "AXButton" and "Mettre à jour" in words(e))
+def button(): return search(page(), lambda e: attribute(e, "AXRole") == "AXButton" and "Installer la mise à jour" in words(e))
 def says(text): return search(page(), lambda e: text in words(e)) is not None
 def post(kind, x, y, b=0): Q.CGEventPost(Q.kCGHIDEventTap, Q.CGEventCreateMouseEvent(None, kind, (x, y), b))
 def feet():

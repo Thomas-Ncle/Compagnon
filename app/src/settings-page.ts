@@ -103,14 +103,14 @@ function updates(gnome: boolean, automatic: boolean): void {
   };
   const look = () => attempt("Recherche…", async () => {
     found = await invoke<Update | null>("check_update");
-    if (!found) return "C'est la dernière version.";
-    button.textContent = found.auto ? "Mettre à jour" : "Voir la page";
-    return `La version ${found.version} est prête.${found.auto && linux ? " Ton mot de passe sera demandé." : ""}`;
+    if (!found) return "Tu as la dernière version.";
+    button.textContent = found.auto ? "Installer la mise à jour" : "Télécharger la mise à jour";
+    return `La version ${found.version} est disponible.${found.auto && linux ? " Ton mot de passe sera demandé." : ""}`;
   });
   button.addEventListener("click", () => {
     if (!found) return void look();
     if (!found.auto) return void invoke("open_releases").catch((e) => { news.textContent = String(e); });
-    void attempt("Téléchargement et installation… Le compagnon va redémarrer.", async () => { await invoke("install_update"); return "Redémarrage…"; });
+    void attempt("Installation en cours… Le compagnon va redémarrer.", async () => { await invoke("install_update"); return "Redémarrage…"; });
   });
   void invoke<string>("version").then((v) => { document.querySelector("#version")!.textContent = v; });
   if (automatic) void look();

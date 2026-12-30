@@ -376,7 +376,7 @@ async function start() {
     if (!settings.updates || Date.now() < nextUpdate) return;
     nextUpdate = Date.now() + DAY;
     const found = await invoke<{ version: string } | null>("check_update").catch(() => null); // sans réseau, il réessaiera demain
-    if (found && settings.updates) news.urgent = `Version ${found.version} prête ! Va voir mes réglages.`;
+    if (found && settings.updates) news.urgent = `Une mise à jour est disponible ! Va voir mes réglages.`;
   };
 
   const check = async () => {

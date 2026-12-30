@@ -36,9 +36,9 @@ Sur les autres bureaux, il se promène au hasard.
 ## Mises à jour
 
 À partir de la version 0.1.1, Compagnon demande à GitHub une fois par jour s'il existe une version plus récente, et l'annonce sur son panneau.
-Elle ne s'installe que si tu cliques sur « Mettre à jour », en bas de ses réglages. Chaque fichier est contrôlé par une signature avant d'être installé.
+Elle ne s'installe que si tu cliques sur « Installer la mise à jour », en bas de ses réglages. Chaque fichier est contrôlé par une signature avant d'être installé.
 Linux demande le mot de passe administrateur ; macOS peut redemander l'autorisation « Accessibilité ».
-Avec le `.zip` de Windows ou une version compilée soi-même, le bouton ouvre seulement la page de téléchargement.
+Avec le `.zip` de Windows, elle installe le programme : l'ancien dossier peut ensuite être supprimé. Pour une version compilée soi-même, le bouton ouvre la page de téléchargement.
 La recherche se coupe dans les réglages.
 
 ## Jouer avec lui

@@ -248,7 +248,9 @@ export class Compagnon {
   /** Il a une nouvelle à annoncer : il attend d'être libre. Le panneau la reprend sinon à la prochaine info. */
   tell(): void {
     if (this.calm || this.menuOpen || this.errand || this.anim || this.pressing || this.falling || this.hanging || this.state !== "stand") return;
-    this.showInfo();
+    const { left, right } = this.world.area, margin = 110 * this.size, x = clamp(this.pos.x, left + margin, right - margin);
+    if (Math.abs(x - this.pos.x) < 1) this.showInfo();
+    else this.goTo(x, "run", () => this.showInfo()); // au bord, le panneau dépasserait de l'écran
   }
 
   private showInfo(): void {

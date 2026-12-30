@@ -73,16 +73,16 @@ fn kind() -> Option<&'static str> {
 const INSTALLED: &str = "/usr/bin/compagnon";
 
 #[cfg(windows)]
-fn kind() -> Option<&'static str> {
-    std::env::current_exe().ok()?.with_file_name("Desinstaller.exe").exists().then_some("windows")
-}
+fn kind() -> Option<&'static str> { Some("windows") } // une copie venue du .zip passe ainsi à la version installée
 
-/// L'application, si on peut la remplacer. macOS lance depuis un dossier caché celles qui n'ont pas été rangées dans Applications.
+/// L'application à remplacer, si on en a le droit. macOS lance depuis un dossier caché celles qui n'ont pas été rangées :
+/// la nouvelle va alors dans Applications.
 #[cfg(target_os = "macos")]
 fn bundle() -> Option<PathBuf> {
-    let app = std::env::current_exe().ok()?.ancestors().nth(3)?.to_path_buf();
+    let mut app = std::env::current_exe().ok()?.ancestors().nth(3)?.to_path_buf();
+    if app.to_string_lossy().contains("/AppTranslocation/") { app = "/Applications/Compagnon.app".into(); }
     let test = app.parent()?.join(".compagnon-essai");
-    let free = app.extension()? == "app" && !app.to_string_lossy().contains("/AppTranslocation/") && std::fs::write(&test, "").is_ok();
+    let free = app.extension()? == "app" && std::fs::write(&test, "").is_ok();
     let _ = std::fs::remove_file(test);
     free.then_some(app)
 }
@@ -135,7 +135,7 @@ fn install(_kind: &str, file: &Path) -> Result<(), String> {
         .and_then(|_| run(Command::new("/usr/bin/codesign").args(["--verify", "--strict"]).arg(&new)));
     let _ = run(Command::new("/usr/bin/hdiutil").args(["detach", "-force"]).arg(&disk));
     let swapped = copied.and_then(|_| {
-        std::fs::rename(&app, &old).map_err(text)?;
+        if app.exists() { std::fs::rename(&app, &old).map_err(text)?; }
         std::fs::rename(&new, &app).map_err(|e| { let _ = std::fs::rename(&old, &app); text(e) })
     });
     clean();

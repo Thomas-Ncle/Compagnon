@@ -73,7 +73,7 @@ jobs:
             app/tools/banc-gnome/*.png
             app/tools/banc-gnome/*.log
           retention-days: 3
-  mettre-a-jour: # installe l'ancien paquet, puis clique sur « Mettre à jour » dans les réglages
+  mettre-a-jour: # installe l'ancien paquet, puis clique sur « Installer la mise à jour » dans les réglages
     needs: compiler
     runs-on: ubuntu-26.04
     timeout-minutes: 15

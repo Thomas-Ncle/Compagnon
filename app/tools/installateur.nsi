@@ -58,6 +58,10 @@ Section
   WriteRegStr HKCU "${FICHE}" "UninstallString" '"$INSTDIR\Desinstaller.exe"'
   WriteRegDWORD HKCU "${FICHE}" "NoModify" 1
   WriteRegDWORD HKCU "${FICHE}" "NoRepair" 1
+  ReadRegStr $4 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Compagnon"
+  ${If} $4 != "" ; le lancement automatique visait peut-être une copie venue du .zip
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Compagnon" '"$INSTDIR\Compagnon.exe"'
+  ${EndIf}
   ${If} $1 = 1
     Exec '"$INSTDIR\Compagnon.exe"'
   ${EndIf}

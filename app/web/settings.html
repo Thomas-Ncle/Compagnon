@@ -59,8 +59,8 @@
   <label class="row"><span>Grimper aux murs et au plafond</span><input type="checkbox" name="tricks.walls"></label>
   <label class="row"><span>Escalader l'écran</span><input type="checkbox" name="tricks.screen"></label>
   <label class="row"><span>Sauter vers la souris</span><input type="checkbox" name="tricks.jump"></label>
-  <label class="row"><span>Attraper et manger la souris<small>Déplace vraiment ton curseur</small></span><input type="checkbox" name="tricks.mouse"></label>
-  <label class="row"><span>Tirer et pousser les fenêtres<small>Déplace vraiment tes fenêtres</small></span><input type="checkbox" name="tricks.window"></label>
+  <label class="row"><span>Attraper et manger la souris<small>Ton curseur bougera tout seul pendant ce temps</small></span><input type="checkbox" name="tricks.mouse"></label>
+  <label class="row"><span>Tirer et pousser les fenêtres<small>Tes fenêtres bougeront toutes seules</small></span><input type="checkbox" name="tricks.window"></label>
 
   <h2>Réactions de {nom}</h2>
   <label class="row"><span>{danse}</span><input type="checkbox" name="dance"></label>
@@ -80,8 +80,8 @@
   <label class="row"><span>Lancer {nom} à l'ouverture de session</span><input type="checkbox" id="autostart"></label>
 
   <h2>Mises à jour</h2>
-  <label class="row"><span>Prévenir quand une nouvelle version existe<small>Demande à GitHub une fois par jour. Rien ne s'installe sans ton accord.</small></span><input type="checkbox" name="updates"></label>
-  <div class="row"><span>Version <span id="version"></span><small id="news" role="status"></small></span><button type="button" id="update">Vérifier</button></div>
+  <label class="row"><span>Me prévenir des nouvelles versions<small>{nom} vérifie une fois par jour. C'est toi qui choisis quand installer.</small></span><input type="checkbox" name="updates"></label>
+  <div class="row"><span>Version <span id="version"></span><small id="news" role="status"></small></span><button type="button" id="update">Rechercher</button></div>
   <p id="status" role="status"></p>
 </form>
 <script src="settings-page.js"></script>
