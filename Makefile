@@ -48,7 +48,7 @@ SORTIE := publication
 originaux:
 	@for f in anims sounds walls menu news.json; do [ ! -e $(APP)/web/$$f ] || { echo "Refus : $(APP)/web/$$f n'est pas à publier. Les paquets se créent sur GitHub (publier.yml)."; exit 1; }; done
 
-paquets: originaux $(BIN) ## Crée les paquets .deb et .rpm
+paquets: originaux $(BIN) ## Crée les paquets .deb et .rpm, et l'extension GNOME seule
 	python3 $(APP)/tools/paquet-linux.py $(BIN) $(VERSION) $(SORTIE)
 
 windows-installateur: originaux windows ## Crée l'installateur Windows (demande nsis)

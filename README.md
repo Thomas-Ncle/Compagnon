@@ -27,6 +27,9 @@ Les programmes ne sont pas signés par un compte payant, donc Windows et macOS a
 
     gnome-extensions enable compagnon@local
 
+Si la réponse est « L'extension n'existe pas », la session n'a pas été rouverte depuis l'installation : GNOME ne cherche les nouvelles extensions qu'à ce moment-là.
+Les paquets `.deb` et `.rpm` contiennent déjà l'extension. Elle existe aussi seule, pour ceux qui compilent le programme : `gnome-extensions install Compagnon-*-extension-gnome.zip`.
+
 Sur les autres bureaux, il se promène au hasard.
 
 ## Jouer avec lui

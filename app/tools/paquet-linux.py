@@ -1,5 +1,5 @@
-# Crée les paquets .deb et .rpm. python paquet-linux.py programme version dossier
-import os, shutil, subprocess, sys
+# Crée les paquets .deb et .rpm, et l'extension GNOME seule. python paquet-linux.py programme version dossier
+import os, shutil, subprocess, sys, zipfile
 
 program, version, out = os.path.abspath(sys.argv[1]), sys.argv[2], os.path.abspath(sys.argv[3])
 here = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +23,8 @@ put("usr/share/applications/fr.compagnon.desktop",
 put("usr/share/doc/compagnon/copyright", copy=f"{here}/../../LICENSE")
 for name in ("extension.js", "metadata.json"):
     put(f"usr/share/gnome-shell/extensions/compagnon@local/{name}", copy=f"{here}/../gnome-extension/compagnon@local/{name}")
+with zipfile.ZipFile(f"{out}/Compagnon-{version}-extension-gnome.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    for name in ("extension.js", "metadata.json"): z.write(f"{here}/../gnome-extension/compagnon@local/{name}", name)
 for folder, _, _ in os.walk(root): os.chmod(folder, 0o755)
 size = sum(os.path.getsize(os.path.join(d, f)) for d, _, files in os.walk(root) for f in files) // 1024
 
