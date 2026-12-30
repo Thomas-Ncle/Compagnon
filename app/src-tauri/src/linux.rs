@@ -39,6 +39,17 @@ impl Bridge {
         serde_json::from_str(&reply.body().deserialize::<String>().ok()?).ok()
     }
 
+    /// Demande à GNOME d'activer l'extension, comme l'interrupteur de l'application « Extensions ».
+    /// « unknown » : GNOME ne l'a pas encore lue, il ne cherche les nouvelles extensions qu'à l'ouverture de session.
+    /// « off » : toutes les extensions sont coupées ; c'est un choix de l'utilisateur, on n'y touche pas.
+    pub async fn enable_extension(&self) -> Result<&'static str, String> {
+        let bus = self.0.as_ref().ok_or("GNOME ne répond pas")?;
+        let shell = zbus::Proxy::new(bus, "org.gnome.Shell", "/org/gnome/Shell", "org.gnome.Shell.Extensions").await.map_err(|e| e.to_string())?;
+        if !shell.get_property::<bool>("UserExtensionsEnabled").await.map_err(|e| e.to_string())? { return Ok("off"); }
+        let known: bool = shell.call("EnableExtension", &("compagnon@local",)).await.map_err(|e| e.to_string())?;
+        Ok(if known { "enabled" } else { "unknown" })
+    }
+
     pub async fn music(&self) -> Result<bool, String> {
         let Some(bus) = self.0.as_ref() else { return Ok(false) };
         let dbus = "org.freedesktop.DBus";

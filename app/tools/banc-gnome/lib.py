@@ -9,7 +9,7 @@ wins=lambda:{w[0]:w for w in json.loads(call('Wins')) if w[2]>-5000}  # au-delà
 def shot(n):call('Shot','(s)',f'{B}/{n}.png')
 def st():
     w=wins().get('Compagnon');return None if not w else (w[2]+225,w[3]+410)
-def app(**e):return subprocess.Popen([f'{Q}/src-tauri/target/release/compagnon'],env={**os.environ,**e},stdout=open(f'{B}/app{os.environ.get("N","0")}.log','w'),stderr=subprocess.STDOUT)
+def app(**e):return subprocess.Popen([os.environ.get('PROGRAMME') or f'{Q}/src-tauri/target/release/compagnon'],env={**os.environ,**e},stdout=open(f'{B}/app{os.environ.get("N","0")}.log','w'),stderr=subprocess.STDOUT)
 def target(title,x,y,w,h):
     p=subprocess.Popen(['python3','-c',f"import gi;gi.require_version('Gtk','3.0');from gi.repository import Gtk;w=Gtk.Window(title='{title}');w.set_default_size({w},{h});w.connect('destroy',Gtk.main_quit);w.show_all();Gtk.main()"],env={**os.environ,'GDK_BACKEND':'wayland'})
     for _ in range(50):

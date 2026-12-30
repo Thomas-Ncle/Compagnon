@@ -245,6 +245,12 @@ export class Compagnon {
     this.play("greet");
   }
 
+  /** Il a une nouvelle à annoncer : il attend d'être libre. Le panneau la reprend sinon à la prochaine info. */
+  tell(): void {
+    if (this.calm || this.menuOpen || this.errand || this.anim || this.pressing || this.falling || this.hanging || this.state !== "stand") return;
+    this.showInfo();
+  }
+
   private showInfo(): void {
     this.lastInfo = this.ticks;
     this.play("info", "good");

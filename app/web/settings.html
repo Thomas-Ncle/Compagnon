@@ -26,9 +26,12 @@
   .walls :checked + img { outline: 3px solid var(--blue); }
   .walls :focus-visible + img, :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   #bridge { padding: 10px 13px; margin: 0 0 20px; border-radius: 6px; background: light-dark(#fff2d6, #463a1f); }
+  #enable { display: block; margin-top: 9px; }
+  #answer:not(:empty) { display: block; margin-top: 9px; font-weight: 600; }
   #status { color: light-dark(#b3261e, #ff9d94); }
 </style>
-<p id="bridge" hidden><span id="reason">L'extension GNOME n'est pas active</span> : {nom} ne voit ni la souris, ni les fenêtres, ni le plein écran, ni « Ne pas déranger ».</p>
+<p id="bridge" hidden><span id="reason">L'extension GNOME n'est pas active</span> : {nom} ne voit ni la souris, ni les fenêtres, ni le plein écran, ni « Ne pas déranger ».
+<button type="button" id="enable">Activer l'extension</button><span id="answer" role="status"></span></p>
 <form>
   <h2>Compagnon</h2>
   <label class="row"><canvas id="portrait" width="120" height="120" aria-hidden="true"></canvas><span>Qui vit sur ton bureau ?<small>{devise}</small></span><select name="companion">
@@ -75,6 +78,10 @@
 
   <h2>Démarrage</h2>
   <label class="row"><span>Lancer {nom} à l'ouverture de session</span><input type="checkbox" id="autostart"></label>
+
+  <h2>Mises à jour</h2>
+  <label class="row"><span>Prévenir quand une nouvelle version existe<small>Demande à GitHub une fois par jour. Rien ne s'installe sans ton accord.</small></span><input type="checkbox" name="updates"></label>
+  <div class="row"><span>Version <span id="version"></span><small id="news" role="status"></small></span><button type="button" id="update">Vérifier</button></div>
   <p id="status" role="status"></p>
 </form>
 <script src="settings-page.js"></script>

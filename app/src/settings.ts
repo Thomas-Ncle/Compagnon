@@ -28,6 +28,8 @@ export type Settings = {
   walls: number;
   /** Mode bataille : une scène de combat remplace le show, pour Gribouille et Virgule seulement. */
   duel: boolean;
+  /** Demander une fois par jour à GitHub s'il existe une version plus récente. */
+  updates: boolean;
 };
 
 const number = (v: unknown, lo: number, hi: number, other: number) =>
@@ -62,6 +64,7 @@ export function normalize(raw: unknown): Settings {
     greet: flag(s.greet, true),
     follow: flag(s.follow, true),
     duel: flag(s.duel, false),
+    updates: flag(s.updates, true),
     walls: Math.round(number(s.walls, 0, 3, 0)),
   };
 }

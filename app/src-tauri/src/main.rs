@@ -13,6 +13,7 @@ use tauri::{AppHandle, Emitter, LogicalPosition, Manager, State, WebviewUrl, Web
 mod system;
 #[cfg(not(target_os = "linux"))]
 mod tray;
+mod update;
 use system::Bridge;
 
 /// Windows seulement. WebView2 endort les pages hors de l'écran ou recouvertes : le compagnon ne reviendrait pas de sa cachette.
@@ -86,6 +87,17 @@ async fn desktop(app: AppHandle, bridge: State<'_, Bridge>) -> Result<Desktop, S
 fn gnome() -> bool {
     std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|names| names.split(':').any(|n| n.eq_ignore_ascii_case("gnome")))
 }
+
+/// Bouton des réglages : active l'extension GNOME sans passer par le terminal.
+#[cfg(target_os = "linux")]
+#[tauri::command]
+async fn enable_extension(bridge: State<'_, Bridge>) -> Result<&'static str, String> {
+    bridge.enable_extension().await
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn enable_extension() -> &'static str { "unknown" } // aucune extension ailleurs : le bouton n'y est pas affiché
 
 /// Vrai si un lecteur (Rhythmbox, navigateur, Spotify...) est en train de jouer. Ni titre ni nom n'est lu.
 #[tauri::command]
@@ -317,8 +329,9 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            desktop, gnome, cursor, place, move_window, move_mouse, set_hit_area, load, save, open_link, nap, set_visible, quit,
-            music, posters, poster, open_posters, autostart, open_window, close_window, show_settings, update_tray
+            desktop, gnome, enable_extension, cursor, place, move_window, move_mouse, set_hit_area, load, save, open_link, nap, set_visible, quit,
+            music, posters, poster, open_posters, autostart, open_window, close_window, show_settings, update_tray,
+            update::check_update, update::install_update, update::version, update::open_releases
         ])
         .build(context)
         .expect("échec du lancement")

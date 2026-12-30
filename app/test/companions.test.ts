@@ -80,3 +80,8 @@ test("les batailles se dessinent en entier, sons calés sur les coups", () => {
     assert.deepEqual(anim.cues!.filter((c) => sounds.test(c.sound)).map((c) => c.frame), hits);
   }
 });
+
+test("les mises à jour sont annoncées, sauf si on les coupe", () => {
+  assert.equal(normalize({}).updates, true);
+  assert.equal(normalize({ updates: false }).updates, false);
+});

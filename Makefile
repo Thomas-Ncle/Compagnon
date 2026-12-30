@@ -10,12 +10,12 @@ APP    := app
 BANC   := $(APP)/tools/banc-gnome
 BIN    := $(APP)/src-tauri/target/release/compagnon
 ICONE  := $(APP)/src-tauri/icons/icon.png
-ESSAIS := full menu glisser accroche betises chambre tour info discret sommeil reglages musique liens barre compagnons fusee duel ecrans
+ESSAIS := full menu glisser accroche betises chambre tour info discret sommeil reglages extension musique liens barre compagnons fusee duel ecrans
 CIBLE_WINDOWS := x86_64-pc-windows-gnu
 CIBLES_MACOS := aarch64-apple-darwin x86_64-apple-darwin
 PAQUETS := pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev
 
-.PHONY: aide verifier test web compiler paquets windows windows-installateur macos originaux lancer installer desinstaller essais essai-% nettoyer
+.PHONY: aide verifier test web compiler paquets windows windows-installateur macos originaux lancer installer desinstaller cle essais essai-% nettoyer
 
 aide: ## Affiche cette aide
 	@grep -hE '^[a-z%-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/^([a-z%-]+):.*## (.*)/  make \1|\2/' | column -t -s '|'
@@ -92,6 +92,9 @@ essai-%: $(BIN) ## Rejoue un seul essai, par exemple make essai-tour
 	@echo "== $*"
 	@cd $(BANC) && Q=$(CURDIR)/$(APP) N=$(or $(N),1) timeout 90 ./iso.sh ./sys.sh ./shell.sh $*.py 2>&1 | tee $*.log
 	@! grep -qE '^RATE|vivant False' $(BANC)/$*.log
+
+cle: ## Crée la clé qui signe les mises à jour (une seule fois, par le propriétaire du dépôt)
+	$(APP)/tools/cle-maj.sh
 
 nettoyer: ## Efface ce que la compilation et les essais ont créé
 	rm -rf $(APP)/src-tauri/target $(APP)/web/{main,room,tower,settings-page}.js $(BANC)/iso $(BANC)/*.log $(BANC)/*.png $(BANC)/__pycache__

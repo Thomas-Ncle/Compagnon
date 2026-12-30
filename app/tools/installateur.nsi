@@ -4,6 +4,7 @@ Unicode true
 SetCompressor /SOLID lzma
 !include MUI2.nsh
 !include LogicLib.nsh
+!include FileFunc.nsh
 Name "Compagnon"
 OutFile "${SORTIE}"
 InstallDir "$LOCALAPPDATA\Programs\Compagnon"
@@ -19,9 +20,32 @@ RequestExecutionLevel user
 
 Section
   SetOutPath "$INSTDIR"
+  ${GetParameters} $0
   ClearErrors
-  File "/oname=Compagnon.exe" "${BUILD}/compagnon.exe"
+  ${GetOptions} $0 "/MAJ" $1 ; lancé par le compagnon lui-même, qui est en train de se fermer
   ${If} ${Errors}
+    StrCpy $1 0
+    StrCpy $2 1 ; essais
+  ${Else}
+    StrCpy $1 1
+    StrCpy $2 60
+  ${EndIf}
+  StrCpy $3 0 ; remplacé
+  SetOverwrite try
+  ${DoWhile} $2 > 0
+    ClearErrors
+    File "/oname=Compagnon.exe" "${BUILD}/compagnon.exe"
+    ${IfNot} ${Errors}
+      StrCpy $3 1
+      ${Break}
+    ${EndIf}
+    IntOp $2 $2 - 1
+    Sleep 500
+  ${Loop}
+  ${If} $3 = 0
+    ${If} $1 = 1
+      Exec '"$INSTDIR\Compagnon.exe"' ; l'ancienne version, restée en place
+    ${EndIf}
     MessageBox MB_OK "Quitte d'abord le compagnon (clic droit, croix), puis relance l'installation." /SD IDOK
     Abort
   ${EndIf}
@@ -34,6 +58,9 @@ Section
   WriteRegStr HKCU "${FICHE}" "UninstallString" '"$INSTDIR\Desinstaller.exe"'
   WriteRegDWORD HKCU "${FICHE}" "NoModify" 1
   WriteRegDWORD HKCU "${FICHE}" "NoRepair" 1
+  ${If} $1 = 1
+    Exec '"$INSTDIR\Compagnon.exe"'
+  ${EndIf}
 SectionEnd
 
 Section "Uninstall"

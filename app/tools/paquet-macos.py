@@ -1,12 +1,13 @@
 # Assemble Compagnon.app et son archive, sur un Mac. python paquet-macos.py programme [programme...] archive.zip [image.dmg]
 # Plusieurs programmes (Apple Silicon, Intel) sont réunis en un seul.
-import os, plistlib, shutil, subprocess, sys
+import os, plistlib, re, shutil, subprocess, sys
 from PIL import Image
 
 paths = [os.path.abspath(a) for a in sys.argv[1:]]
 image = paths.pop() if paths[-1].endswith(".dmg") else None
 *programs, out = paths
 here = os.path.dirname(os.path.abspath(__file__))
+version = os.environ.get("VERSION") or re.search(r'^version = "(.+)"', open(f"{here}/../src-tauri/Cargo.toml").read(), re.M)[1]
 stage = os.path.join(here, "../src-tauri/target/paquet")
 folder, app = f"{stage}/Compagnon", f"{stage}/Compagnon/Compagnon.app"
 shutil.rmtree(stage, ignore_errors=True)
@@ -24,7 +25,7 @@ with open(f"{app}/Contents/Info.plist", "wb") as f:
     plistlib.dump({
         "CFBundleName": "Compagnon", "CFBundleDisplayName": "Compagnon", "CFBundleIdentifier": "fr.compagnon.app",
         "CFBundleExecutable": "compagnon", "CFBundleIconFile": "compagnon", "CFBundlePackageType": "APPL",
-        "CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "1", "CFBundleDevelopmentRegion": "fr",
+        "CFBundleShortVersionString": version, "CFBundleVersion": version, "CFBundleDevelopmentRegion": "fr",
         "LSMinimumSystemVersion": "11.0", "LSUIElement": True, "NSHighResolutionCapable": True,
     }, f)
 # Signature anonyme : gratuite, et exigée par les Mac récents pour lancer un programme.

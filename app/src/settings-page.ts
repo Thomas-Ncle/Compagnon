@@ -90,6 +90,54 @@ function label(): void {
     out.value = `${Math.round(Number(form.querySelector<HTMLInputElement>(`[name=${out.htmlFor}]`)!.value) * 100)} %`;
 }
 
+type Update = { version: string; auto: boolean };
+/** Cherche une nouvelle version, puis l'installe si on clique encore. */
+function updates(gnome: boolean, automatic: boolean): void {
+  const button = document.querySelector<HTMLButtonElement>("#update")!, news = document.querySelector("#news")!;
+  const linux = gnome || /Linux/.test(navigator.userAgent);
+  let found: Update | null = null;
+  const attempt = async (text: string, work: () => Promise<string>) => {
+    button.disabled = true;
+    news.textContent = text;
+    try { news.textContent = await work(); } catch (e) { news.textContent = `Impossible : ${e}.`; } finally { button.disabled = false; }
+  };
+  const look = () => attempt("Recherche…", async () => {
+    found = await invoke<Update | null>("check_update");
+    if (!found) return "C'est la dernière version.";
+    button.textContent = found.auto ? "Mettre à jour" : "Voir la page";
+    return `La version ${found.version} est prête.${found.auto && linux ? " Ton mot de passe sera demandé." : ""}`;
+  });
+  button.addEventListener("click", () => {
+    if (!found) return void look();
+    if (!found.auto) return void invoke("open_releases").catch((e) => { news.textContent = String(e); });
+    void attempt("Téléchargement et installation… Le compagnon va redémarrer.", async () => { await invoke("install_update"); return "Redémarrage…"; });
+  });
+  void invoke<string>("version").then((v) => { document.querySelector("#version")!.textContent = v; });
+  if (automatic) void look();
+}
+
+const ANSWERS: Record<string, string> = {
+  unknown: "GNOME ne la connaît pas encore. Déconnecte-toi, reconnecte-toi, puis réessaie ici.",
+  off: "Toutes les extensions sont coupées dans GNOME. Rallume-les dans l'application « Extensions », puis réessaie ici.",
+  enabled: "GNOME ne l'a pas démarrée. L'application « Extensions » en donne la raison ; il faut GNOME 50.",
+};
+/** Active l'extension GNOME, puis attend qu'elle réponde vraiment. */
+async function enable(button: HTMLButtonElement): Promise<void> {
+  const notice = document.querySelector<HTMLElement>("#bridge")!, answer = document.querySelector("#answer")!;
+  button.disabled = true;
+  answer.textContent = "";
+  try {
+    const reply = await invoke<string>("enable_extension");
+    for (let i = 0; reply === "enabled" && i < 15; i++) {
+      if ((await invoke<{ bridge: boolean }>("desktop")).bridge) { notice.hidden = true; return; }
+      await new Promise((done) => setTimeout(done, 200));
+    }
+    answer.textContent = ANSWERS[reply]!;
+  } catch (e) {
+    answer.textContent = `Impossible d'activer l'extension : ${e}`;
+  } finally { button.disabled = false; }
+}
+
 async function start() {
   const [saved, starts, { bridge }, gnome] = await Promise.all([
     invoke("load"), invoke<boolean>("autostart", { on: null }), invoke<{ bridge: boolean }>("desktop"), invoke<boolean>("gnome"),
@@ -103,8 +151,13 @@ async function start() {
   const settings = normalize(saved);
   write({ ...settings, companion: await resolve(settings.companion) });
   autostart.checked = starts;
+  updates(gnome, settings.updates);
   document.querySelector<HTMLElement>("#bridge")!.hidden = bridge;
-  if (!gnome) document.querySelector("#reason")!.textContent = "Certaines choses ne marchent que sous GNOME";
+  if (!gnome) {
+    document.querySelector("#reason")!.textContent = "Certaines choses ne marchent que sous GNOME";
+    document.querySelector("#enable")!.remove();
+  }
+  document.querySelector("#enable")?.addEventListener("click", (e) => void enable(e.currentTarget as HTMLButtonElement));
   form.addEventListener("input", () => {
     label();
     void emit("settings:change", read());

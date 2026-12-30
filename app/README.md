@@ -4,7 +4,7 @@ Le compagnon vit sur un bureau GNOME/Wayland, Windows 10 et 11 ou macOS, dans un
 
 Les commandes se lancent depuis la racine du projet ; `make` seul les liste.
 
-- `make installer` : installe le compagnon dans les applications, sans droits administrateur, et copie l'extension GNOME (sans elle, il ne voit ni la souris, ni les fenêtres, ni le plein écran, ni « Ne pas déranger »). `make desinstaller` l'enlève.
+- `make installer` : installe le compagnon dans les applications, sans droits administrateur, et copie l'extension GNOME (sans elle, il ne voit ni la souris, ni les fenêtres, ni le plein écran, ni « Ne pas déranger »). Elle s'active par le bouton des réglages, après une reconnexion. `make desinstaller` l'enlève.
 - `make lancer` : lance le compagnon sans l'installer. Glisser pour le déplacer, clic droit pour le menu.
 - `make compiler` : tests et compilation. Demande Rust, Node.js et
   `sudo apt install pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev`
@@ -92,3 +92,10 @@ bêtises (`betises.py`), mode discret (`discret.py`, `sommeil.py`), réglages (`
 Mettre la version dans `src-tauri/Cargo.toml`, enregistrer, puis par exemple `git tag v0.1.0 && git push origin v0.1.0`.
 `.github/workflows/publier.yml` construit les paquets, les installe, les essaie, et ne publie que si tout passe. Le texte de la version est dans
 `docs/publication.md`.
+
+## Mises à jour
+
+- `src-tauri/src/update.rs` lit `mise-a-jour.json` dans la dernière publication, vérifie sa signature Ed25519 (`cle-publique.txt`), puis l'empreinte du fichier téléchargé. Une version égale ou plus ancienne est refusée.
+- Installation : `pkexec apt-get` ou `dnf` sous Linux, l'installateur avec `/S /MAJ` sous Windows, remplacement de l'application sous macOS.
+- `make cle` crée la clé une seule fois. La partie secrète va dans le secret GitHub `CLE_MISE_A_JOUR` et dans `notes-privees/` ; la perdre empêche les versions installées de se mettre à jour.
+- `publier.yml` signe l'index avec `tools/index-maj.py`. Les essais (`maj.py` de chaque banc) utilisent une adresse locale et une clé connue de tous, données à la compilation par `tools/essai-maj.py`.

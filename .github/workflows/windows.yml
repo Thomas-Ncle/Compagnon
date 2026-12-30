@@ -3,7 +3,7 @@ name: Windows
 on:
   push:
     branches: ["**"] # pas les étiquettes : publier.yml s'en charge
-    paths: [".github/workflows/windows.yml", "Makefile", "app/src/**", "app/src-tauri/**", "app/web/**", "app/tools/banc-windows/**", "app/icone.png", "app/package-lock.json"]
+    paths: [".github/workflows/windows.yml", "Makefile", "app/src/**", "app/src-tauri/**", "app/web/**", "app/tools/banc-windows/**", "app/tools/*maj.py", "app/tools/installateur.nsi", "app/icone.png", "app/package-lock.json"]
 permissions:
   contents: read
 concurrency:
@@ -23,8 +23,20 @@ jobs:
             ~/.cargo/registry
             app/src-tauri/target
           key: windows-${{ hashFiles('app/src-tauri/Cargo.lock') }}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-mingw-w64-x86-64 python3-pil
-      - run: make windows
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-mingw-w64-x86-64 python3-pil nsis
+      # Adresse locale et clé d'essai pour les mises à jour ; une version publiée ne passe pas par ici.
+      - run: python3 app/tools/essai-maj.py cle.pem >> "$GITHUB_ENV"
+      - run: |
+          make windows-installateur SORTIE=ancien && mv Compagnon-windows.zip garde.zip
+          make windows-installateur SORTIE=site VERSION=99.0.0 && mv garde.zip Compagnon-windows.zip
+          python3 app/tools/index-maj.py 99.0.0 site cle.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquets-maj
+          path: |
+            ancien/*.exe
+            site
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         with: { name: essai-sans-images, path: Compagnon-windows.zip, retention-days: 3 }
   essayer:
@@ -42,3 +54,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: captures, path: captures, retention-days: 3 }
+  mettre-a-jour:
+    needs: compiler
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: paquets-maj }
+      - run: pip install -q psutil websocket-client
+      - run: python app/tools/banc-windows/maj.py (Get-Item ancien/*installateur.exe).FullName site
+        env: { PYTHONIOENCODING: utf-8 }

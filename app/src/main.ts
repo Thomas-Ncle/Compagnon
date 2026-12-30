@@ -70,8 +70,15 @@ let headline = "";
 class News {
   private turn = Math.floor(Math.random() * 10);
   private texts: string[];
+  /** À annoncer avant tout le reste, une seule fois. */
+  urgent: string | null = null;
   constructor(texts: string[]) { this.texts = texts; }
   next(): string {
+    if (this.urgent) {
+      const text = this.urgent;
+      this.urgent = null;
+      return text;
+    }
     const all = [...this.texts, new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })];
     return all[this.turn++ % all.length]!;
   }
@@ -117,6 +124,7 @@ class Page {
 const PHRASES = ["Pense à boire un verre d'eau !", "Une petite pause ? Regarde au loin vingt secondes.", "Tu as enregistré ton travail ?", "Redresse-toi, tu verras mieux !"];
 const NIGHT = { from: 22, to: 7 };
 const AWAY = 5 * 60_000; // absence, en ms, au bout de laquelle il salue le retour
+const DAY = 24 * 3600_000; // entre deux recherches de mise à jour
 const CHECK = 25; // le bureau est relu en entier une fois par seconde
 
 async function start() {
@@ -362,8 +370,19 @@ async function start() {
   });
   window.addEventListener("contextmenu", (e) => { e.preventDefault(); openMenu(); });
 
+  /** Il annonce une nouvelle version sur son panneau. Elle ne s'installe que par un clic dans les réglages. */
+  let nextUpdate = Date.now() + 30_000;
+  const lookForUpdate = async () => {
+    if (!settings.updates || Date.now() < nextUpdate) return;
+    nextUpdate = Date.now() + DAY;
+    const found = await invoke<{ version: string } | null>("check_update").catch(() => null); // sans réseau, il réessaiera demain
+    if (found && settings.updates) news.urgent = `Version ${found.version} prête ! Va voir mes réglages.`;
+  };
+
   const check = async () => {
     apply(); // l'heure tourne
+    void lookForUpdate();
+    if (news.urgent && where === "desk" && quiet === "ignore") compagnon.tell();
     updateQuiet();
     if (where !== "desk") return;
     if (settings.greet && wasIdle > AWAY && seen.idle < 3000) compagnon.greet();

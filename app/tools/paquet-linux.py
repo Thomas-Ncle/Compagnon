@@ -15,7 +15,7 @@ def put(path, text=None, copy=None, mode=0o644):
 ABOUT = "Un petit compagnon qui vit sur ton bureau"
 LONG = ("Il marche, danse, dort, grimpe sur les fenêtres et se laisse attraper à la souris.",
         "Quatre compagnons au choix : un robot, un renard en papier et deux bonshommes bâtons.",
-        "Sous GNOME 50, active l'extension « compagnon@local » pour qu'il voie la souris et les fenêtres.")
+        "Sous GNOME 50, active son extension depuis ses réglages pour qu'il voie la souris et les fenêtres.")
 put("usr/bin/compagnon", copy=program, mode=0o755)
 put("usr/share/icons/hicolor/256x256/apps/compagnon.png", copy=f"{here}/../src-tauri/icons/icon.png")
 put("usr/share/applications/fr.compagnon.desktop",
@@ -58,7 +58,7 @@ Architecture: amd64
 Maintainer: Thomas-Ncle <99963149+Thomas-Ncle@users.noreply.github.com>
 Installed-Size: {size}
 Depends: libc6 (>= 2.39), libwebkit2gtk-4.1-0, libgtk-3-0t64 | libgtk-3-0, libdbus-1-3
-Recommends: gstreamer1.0-plugins-good
+Recommends: gstreamer1.0-plugins-good, pkexec
 Section: games
 Priority: optional
 Description: {ABOUT}

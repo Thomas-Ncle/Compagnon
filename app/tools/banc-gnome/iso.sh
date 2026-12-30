@@ -13,7 +13,7 @@ welcome-dialog-last-shown-version='99'
 start-in-overview=false
 K
 # Sans serveur de son ici, ouvrir une vraie sortie bloque la page une fois sur sept (greffon ALSA de PipeWire) : sortie factice.
-env -i N=${N:-0} MODE=$MODE PATH=/usr/bin:/bin LANG=C.UTF-8 USER=$USER B=$B Q=$Q HOME=$R/home XDG_RUNTIME_DIR=$RUN \
+env -i N=${N:-0} MODE=$MODE PROGRAMME=$PROGRAMME SITE_MAJ=$SITE_MAJ PATH=/usr/bin:/bin LANG=C.UTF-8 USER=$USER B=$B Q=$Q HOME=$R/home XDG_RUNTIME_DIR=$RUN \
  XDG_CONFIG_HOME=$R/home/.config XDG_DATA_HOME=$R/home/.local/share XDG_CACHE_HOME=$R/home/.cache XDG_STATE_HOME=$R/home/.state \
  GST_PLUGIN_FEATURE_RANK=openalsink:NONE,alsasink:NONE,pulsesink:NONE,pipewiresink:NONE,jackaudiosink:NONE,osssink:NONE,oss4sink:NONE \
  GSETTINGS_BACKEND=keyfile XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=GNOME NO_AT_BRIDGE=1 GTK_A11Y=none \

@@ -23,14 +23,23 @@ Les programmes ne sont pas signés par un compte payant, donc Windows et macOS a
 - **Windows :** « Informations complémentaires », puis « Exécuter quand même ».
 - **macOS :** « Réglages Système », « Confidentialité et sécurité », puis « Ouvrir quand même ».
 
-**Sous Linux**, il lui faut GNOME 50 et son extension pour voir la souris et les fenêtres. Après l'installation, déconnecte-toi, reconnecte-toi, puis :
+**Sous Linux**, il lui faut GNOME 50 et son extension, fournie avec le `.deb` et le `.rpm`, pour voir la souris et les fenêtres :
 
-    gnome-extensions enable compagnon@local
+1. Après l'installation, déconnecte-toi puis reconnecte-toi : GNOME ne cherche les nouvelles extensions qu'à ce moment-là.
+2. Lance Compagnon, puis clic droit sur lui, « Réglages… », « Activer l'extension ».
 
-Si la réponse est « L'extension n'existe pas », la session n'a pas été rouverte depuis l'installation : GNOME ne cherche les nouvelles extensions qu'à ce moment-là.
-Les paquets `.deb` et `.rpm` contiennent déjà l'extension. Elle existe aussi seule, pour ceux qui compilent le programme : `gnome-extensions install Compagnon-*-extension-gnome.zip`.
+L'interrupteur de l'application « Extensions » fait la même chose, comme `gnome-extensions enable compagnon@local`.
+L'extension existe aussi seule, pour ceux qui compilent le programme : `gnome-extensions install Compagnon-*-extension-gnome.zip`.
 
 Sur les autres bureaux, il se promène au hasard.
+
+## Mises à jour
+
+À partir de la version 0.1.1, Compagnon demande à GitHub une fois par jour s'il existe une version plus récente, et l'annonce sur son panneau.
+Elle ne s'installe que si tu cliques sur « Mettre à jour », en bas de ses réglages. Chaque fichier est contrôlé par une signature avant d'être installé.
+Linux demande le mot de passe administrateur ; macOS peut redemander l'autorisation « Accessibilité ».
+Avec le `.zip` de Windows ou une version compilée soi-même, le bouton ouvre seulement la page de téléchargement.
+La recherche se coupe dans les réglages.
 
 ## Jouer avec lui
 
@@ -49,7 +58,7 @@ Félicite-le ou gronde-le : son caractère change avec le temps.
 
 ## Vie privée
 
-Il n'envoie rien sur Internet. La position de la souris et des fenêtres sert seulement à le faire bouger, et n'est pas enregistrée.
+Il ne contacte que GitHub, une fois par jour et à l'ouverture des réglages, pour connaître la dernière version ; comme pour toute visite, GitHub voit l'adresse IP. Ce contact automatique se coupe dans les réglages. La position de la souris et des fenêtres sert seulement à le faire bouger, et n'est pas enregistrée.
 
 ## Compiler soi-même
 

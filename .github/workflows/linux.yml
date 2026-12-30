@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["**"] # pas les étiquettes : publier.yml s'en charge
-    paths: [".github/workflows/linux.yml", "Makefile", "app/src/**", "app/test/**", "app/src-tauri/**", "app/web/**", "app/gnome-extension/**", "app/tools/banc-gnome/**", "app/icone.png", "app/package-lock.json"]
+    paths: [".github/workflows/linux.yml", "Makefile", "app/src/**", "app/test/**", "app/src-tauri/**", "app/web/**", "app/gnome-extension/**", "app/tools/banc-gnome/**", "app/tools/*maj.py", "app/tools/paquet-linux.py", "app/icone.png", "app/package-lock.json"]
 permissions:
   contents: read
 concurrency:
@@ -25,8 +25,18 @@ jobs:
             ~/.cargo/registry
             app/src-tauri/target
           key: linux-${{ hashFiles('app/src-tauri/Cargo.lock') }}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev
-      - run: make compiler
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev rpm
+      # Adresse locale et clé d'essai pour les mises à jour ; une version publiée ne passe pas par ici.
+      - run: python3 app/tools/essai-maj.py cle.pem >> "$GITHUB_ENV"
+      - run: make compiler && (cd app/src-tauri && cargo test --release --features custom-protocol)
+      - run: make paquets SORTIE=ancien && make paquets SORTIE=site VERSION=99.0.0 && python3 app/tools/index-maj.py 99.0.0 site cle.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquets-maj
+          path: |
+            ancien/*.deb
+            site
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         with: { name: programme-linux, path: app/src-tauri/target/release/compagnon, retention-days: 3 }
   essayer:
@@ -38,7 +48,7 @@ jobs:
       matrix:
         include: # deux moitiés de même durée ; « tour » et « liens » demandent des fichiers absents du dépôt
           - { serie: 1, essais: "full glisser betises chambre info sommeil musique barre fusee" }
-          - { serie: 2, essais: "menu accroche discret reglages compagnons duel ecrans" }
+          - { serie: 2, essais: "menu accroche discret reglages extension compagnons duel ecrans" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -59,6 +69,38 @@ jobs:
         if: always()
         with:
           name: captures-linux-${{ matrix.serie }}
+          path: |
+            app/tools/banc-gnome/*.png
+            app/tools/banc-gnome/*.log
+          retention-days: 3
+  mettre-a-jour: # installe l'ancien paquet, puis clique sur « Mettre à jour » dans les réglages
+    needs: compiler
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: paquets-maj }
+      - run: |
+          for essai in 1 2 3; do sudo timeout 150 sh -c "apt-get update -qq && apt-get install -y -qq -d --no-install-recommends $PAQUETS" && break; done
+          sudo apt-get install -y -qq --no-install-recommends $PAQUETS
+        timeout-minutes: 10
+        env:
+          PAQUETS: >-
+            gnome-shell gnome-shell-ubuntu-extensions xwayland dbus-daemon libglib2.0-bin libgl1-mesa-dri fonts-dejavu-core
+            libwebkit2gtk-4.1-0 gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+            python3-gi gir1.2-gtk-3.0 python3-pil
+      # Sans personne pour taper le mot de passe, pkexec est remplacé par sudo : sa fenêtre n'est donc pas essayée.
+      - run: |
+          sudo apt-get install -y -qq --no-install-recommends ./ancien/*.deb
+          printf '#!/bin/sh\nexec sudo "$@"\n' | sudo tee /usr/bin/pkexec > /dev/null && sudo chmod 755 /usr/bin/pkexec
+          cd app/tools/banc-gnome
+          Q=$PWD/../.. N=1 PROGRAMME=/usr/bin/compagnon SITE_MAJ=$GITHUB_WORKSPACE/site timeout 110 ./iso.sh ./sys.sh ./shell.sh maj.py 2>&1 | tee maj.log
+          ! grep -qE '^RATE' maj.log && grep -q 'le nouveau demarre' maj.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-linux-maj
           path: |
             app/tools/banc-gnome/*.png
             app/tools/banc-gnome/*.log

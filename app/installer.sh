@@ -35,4 +35,4 @@ StartupWMClass=compagnon
 D
 update-desktop-database "$(dirname "$desktop")" 2>/dev/null || true
 echo "Le compagnon est installé : cherche « Compagnon » dans tes applications."
-echo "Extension GNOME copiée. Déconnecte-toi, reconnecte-toi, puis : gnome-extensions enable compagnon@local"
+echo "Extension GNOME copiée. Déconnecte-toi, reconnecte-toi, puis : Réglages du compagnon, « Activer l'extension »."
