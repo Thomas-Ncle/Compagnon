@@ -97,9 +97,11 @@ function updates(gnome: boolean, automatic: boolean): void {
   const linux = gnome || /Linux/.test(navigator.userAgent);
   let found: Update | null = null;
   const attempt = async (text: string, work: () => Promise<string>) => {
+    const focused = document.activeElement === button;
     button.disabled = true;
     news.textContent = text;
     try { news.textContent = await work(); } catch (e) { news.textContent = `Impossible : ${e}.`; } finally { button.disabled = false; }
+    if (focused) button.focus(); // un bouton désactivé perd la sélection du clavier
   };
   const look = () => attempt("Recherche…", async () => {
     found = await invoke<Update | null>("check_update");

@@ -1,5 +1,5 @@
 # Mise à jour sous macOS, par le vrai bouton des réglages. python maj.py Compagnon.app dossier-du-site dossier-des-captures
-import glob, json, os, plistlib, subprocess, sys, time
+import glob, json, os, plistlib, subprocess, sys, time, urllib.request
 import Quartz as Q
 from ApplicationServices import AXUIElementCopyAttributeValue, AXUIElementCreateApplication, AXUIElementPerformAction
 APP, SITE, OUT = map(os.path.abspath, sys.argv[1:])
@@ -33,7 +33,10 @@ def feet():
         if w["kCGWindowOwnerPID"] == app.pid and (b["Width"], b["Height"]) == (450, 510): return b["X"] + 225, b["Y"] + 410
 save = os.path.expanduser("~/Library/Application Support/fr.compagnon.app/reglages.json"); os.makedirs(os.path.dirname(save), exist_ok=True)
 json.dump({"companion": "robot", "night": False, "mischief": 0, "dnd": "ignore", "sound": False}, open(save, "w"))
-site = subprocess.Popen([sys.executable, "-m", "http.server", "8765", "--bind", "127.0.0.1", "-d", SITE])
+# « python -m http.server » cherche d'abord le nom de la machine sur le réseau, ce qui prend plus de 30 s sur ces Mac.
+SERVER = "import functools, http.server as h, socketserver, sys; socketserver.ThreadingTCPServer(('127.0.0.1', 8765), functools.partial(h.SimpleHTTPRequestHandler, directory=sys.argv[1])).serve_forever()"
+site = subprocess.Popen([sys.executable, "-c", SERVER, SITE])
+check("le faux site répond", lambda: urllib.request.urlopen("http://127.0.0.1:8765/mise-a-jour.json", timeout=2).status == 200, 20)
 before = version(); app = subprocess.Popen([EXE]); check("le compagnon apparaît", feet, 30); time.sleep(3)
 for _ in range(3): # menu, ligne « Réglages »
     x, y = feet(); post(Q.kCGEventMouseMoved, x, y - 40); time.sleep(1.2); x, y = feet()
