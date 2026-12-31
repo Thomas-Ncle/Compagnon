@@ -1,78 +1,119 @@
-# Compagnon
+<h1 align="center">🐾 Compagnon</h1>
 
-Un petit personnage qui vit sur ton bureau, sous **Linux**, **Windows** et **macOS**. Il se promène, danse, s'endort, se pose sur tes fenêtres
-et fait parfois des bêtises.
+<p align="center">
+  <b>Un petit ami qui vit sur ton bureau.</b><br>
+  Il se promène, danse, fait la sieste, se pose sur tes fenêtres… et fait parfois des bêtises.
+</p>
 
-![Boulon, Pliou, Gribouille et Virgule](docs/images/compagnons.png)
+<p align="center">
+  <a href="../../releases/latest"><b>⬇️ Télécharger</b></a> ·
+  Linux · Windows · macOS · gratuit et libre
+</p>
 
-**Quatre personnages originaux au choix :** Boulon le petit robot, Pliou le renard en papier plié, Gribouille et Virgule les bonshommes bâtons.
+## 👋 Choisis ton compagnon
 
-## Installer
+| <img src="docs/images/boulon.webp" width="165" alt="Boulon le robot jongle avec trois balles"> | <img src="docs/images/pliou.webp" width="165" alt="Pliou le renard joue de l'accordéon"> | <img src="docs/images/gribouille.webp" width="165" alt="Gribouille joue du tambour"> | <img src="docs/images/virgule.webp" width="165" alt="Virgule saute à la corde"> |
+|:---:|:---:|:---:|:---:|
+| **Boulon** | **Pliou** | **Gribouille** | **Virgule** |
+| Il bipe, il danse, il se recharge | Il se plie en quatre pour toi | Il se sert de tout ce qu'il dessine | Elle ne tient pas en place |
 
-Les fichiers sont dans la [dernière version publiée](../../releases/latest).
+Tu peux en changer quand tu veux, dans les réglages.
 
-| Système | Fichier | Installation |
+## 🎈 Joue avec lui
+
+| Fais ça… | …et regarde |
+|---|---|
+| **Attrape-le** avec la souris | Tu peux le poser sur une fenêtre |
+| **Lâche-le en l'air** | Il s'accroche à la souris ! Secoue-la pour le faire tomber |
+| **Clic droit** sur lui | Son menu s'ouvre : numéro, fusée, chambre, réglages |
+| **Félicite-le ou gronde-le** | Il devient peu à peu plus gentil… ou plus coquin |
+
+| 🚀 Un tour en fusée | 🛏️ Sa chambre | ⚔️ Le mode bataille |
+|:---:|:---:|:---:|
+| <img src="docs/images/parachute.png" width="260" alt="Pliou descend en parachute"> | <img src="docs/images/grenier.png" width="260" alt="La chambre, avec une affiche et une trappe"> | <img src="docs/images/bataille.png" width="260" alt="Un avion de papier face à une pince volante"> |
+| Clique sur le parachute pour le couper | Ajoute tes propres affiches | Avec Gribouille et Virgule |
+
+Il est trop coquin ? Trop bruyant ? Les bêtises, les sons, sa taille et ses moments de calme se choisissent dans les réglages.
+
+## 📦 Installe-le
+
+Prends le fichier de ton système dans la **[dernière version](../../releases/latest)** :
+
+| Ton système | Le fichier | Ensuite |
 |---|---|---|
-| Ubuntu 24.04 et suivants, Debian 13 | `.deb` | `sudo apt install ./compagnon_*.deb` |
-| Fedora | `.rpm` | `sudo dnf install ./compagnon-*.rpm` |
-| Windows 10 et 11 | `-installateur.exe` | L'ouvrir. Il existe aussi un `.zip` sans installation. |
-| macOS 11 et suivants | `.dmg` | Glisser Compagnon dans Applications. |
+| 🪟 **Windows** 10 ou 11 | `-installateur.exe` | Ouvre-le |
+| 🍎 **macOS** 11 ou plus | `.dmg` | Glisse Compagnon dans Applications |
+| 🐧 **Ubuntu** 24.04 ou plus, **Debian** 13 | `.deb` | `sudo apt install ./compagnon_*.deb` |
+| 🐧 **Fedora** | `.rpm` | `sudo dnf install ./compagnon-*.rpm` |
 
-Les programmes ne sont pas signés par un compte payant, donc Windows et macOS affichent un avertissement au premier lancement :
+**Un avertissement au premier lancement ?** C'est normal : le programme n'est pas signé par un compte payant.
 
 - **Windows :** « Informations complémentaires », puis « Exécuter quand même ».
 - **macOS :** « Réglages Système », « Confidentialité et sécurité », puis « Ouvrir quand même ».
 
-**Sous Linux**, il lui faut GNOME 50 et son extension, fournie avec le `.deb` et le `.rpm`, pour voir la souris et les fenêtres :
+### 🐧 Sous Linux, une étape de plus
 
-1. Après l'installation, déconnecte-toi puis reconnecte-toi : GNOME ne cherche les nouvelles extensions qu'à ce moment-là.
-2. Lance Compagnon, puis clic droit sur lui, « Réglages… », « Activer l'extension ».
+Pour voir ta souris et tes fenêtres, il a besoin de GNOME 50 et de sa petite extension, déjà fournie avec le `.deb` et le `.rpm` :
 
-L'interrupteur de l'application « Extensions » fait la même chose, comme `gnome-extensions enable compagnon@local`.
-L'extension existe aussi seule, pour ceux qui compilent le programme : `gnome-extensions install Compagnon-*-extension-gnome.zip`.
+1. Déconnecte-toi, puis reconnecte-toi.
+2. Lance Compagnon, puis fais un clic droit sur lui.
+3. Choisis « Réglages… », puis « Activer l'extension ».
 
-Sur les autres bureaux, il se promène au hasard.
+Sur un autre bureau, il se promène quand même, mais au hasard.
 
-## Mises à jour
+## 🔄 Mises à jour
 
-À partir de la version 0.1.1, Compagnon demande à GitHub une fois par jour s'il existe une version plus récente, et l'annonce sur son panneau.
-Elle ne s'installe que si tu cliques sur « Installer la mise à jour », en bas de ses réglages. Chaque fichier est contrôlé par une signature avant d'être installé.
-Linux demande le mot de passe administrateur ; macOS peut redemander l'autorisation « Accessibilité ».
-Avec le `.zip` de Windows, elle installe le programme : l'ancien dossier peut ensuite être supprimé. Pour une version compilée soi-même, le bouton ouvre la page de téléchargement.
-La recherche se coupe dans les réglages.
+Quand une nouvelle version sort, il te le dit sur son panneau. Pour l'installer, clique sur « Installer la mise à jour » dans les réglages : rien ne s'installe sans toi, et chaque fichier est vérifié avant.
 
-## Jouer avec lui
+## 🔒 Vie privée
 
-| Geste | Effet |
-|---|---|
-| Glisser | Il se laisse porter, et se pose sur une fenêtre ou sur le sol. |
-| Le lâcher en l'air | Il s'accroche à la souris. Secoue-la pour le faire tomber. |
-| Clic droit | Son menu : le féliciter, le gronder, lui demander un numéro, un tour en fusée ou une visite de sa chambre. Pendant la descente en parachute, clique sur la toile pour la couper. |
-| « Réglages… » | Personnage, taille, sons, bêtises permises, plein écran, nuit. |
+- La position de ta souris et de tes fenêtres sert seulement à le faire bouger. Elle n'est jamais enregistrée.
+- Il ne contacte que GitHub, pour chercher les mises à jour. Comme pour tout site, GitHub voit alors ton adresse IP. Tu peux couper cette recherche dans les réglages.
 
-Félicite-le ou gronde-le : son caractère change avec le temps.
+## 🛠️ Pour les curieux
 
-| Dans sa chambre | Mode bataille de Gribouille et Virgule |
-|---|---|
-| ![La chambre, avec une affiche et une trappe](docs/images/grenier.png) | ![Un avion de papier face à une pince volante](docs/images/bataille.png) |
-
-## Vie privée
-
-Il ne contacte que GitHub, une fois par jour et à l'ouverture des réglages, pour connaître la dernière version ; comme pour toute visite, GitHub voit l'adresse IP. Ce contact automatique se coupe dans les réglages. La position de la souris et des fenêtres sert seulement à le faire bouger, et n'est pas enregistrée.
-
-## Compiler soi-même
+<details>
+<summary><b>Compiler le programme soi-même</b></summary>
 
 Il faut [Rust](https://rustup.rs) et Node.js 24. Sous Ubuntu :
 
-    sudo apt install pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev
-    make compiler
-    make lancer
+```bash
+sudo apt install pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev
+make compiler
+make lancer
+```
 
-`make` seul liste toutes les commandes. Les détails techniques sont dans [`app/README.md`](app/README.md), et la piste d'une version pour KDE
-dans [`docs/etude-kde.md`](docs/etude-kde.md).
+`make` seul affiche toutes les commandes.
 
-## Licence et crédits
+</details>
 
-Le code et les personnages sont sous [licence MIT](LICENSE) : tu peux les utiliser, les modifier et les partager, en gardant la mention de l'auteur.
+<details>
+<summary><b>Installer l'extension GNOME à part</b></summary>
 
-Les affiches de la chambre sont du domaine public : [auteurs et sources](app/web/affiches/SOURCES.md).
+Utile si tu compiles le programme. Prends le fichier `-extension-gnome.zip`, puis :
+
+```bash
+gnome-extensions install Compagnon-*-extension-gnome.zip
+```
+
+Déconnecte-toi, reconnecte-toi, puis active-la dans les réglages de Compagnon.
+
+</details>
+
+<details>
+<summary><b>Quelques précisions sur les mises à jour</b></summary>
+
+- Elles existent depuis la version 0.1.1.
+- **Linux** demande le mot de passe administrateur.
+- **macOS** peut redemander l'autorisation « Accessibilité ».
+- **Avec le `.zip` de Windows**, la mise à jour installe le programme. Tu peux ensuite supprimer l'ancien dossier.
+- **Si tu as compilé le programme**, le bouton ouvre la page de téléchargement.
+
+</details>
+
+Envie d'aller plus loin ? Lis les [détails techniques](app/README.md) ou la [piste d'une version pour KDE](docs/etude-kde.md).
+
+## 💛 Licence et crédits
+
+Le code et les personnages sont sous [licence MIT](LICENSE) : utilise-les, modifie-les et partage-les, en gardant la mention de l'auteur.
+Les affiches de la chambre sont du domaine public ([auteurs et sources](app/web/affiches/SOURCES.md)).
