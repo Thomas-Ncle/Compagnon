@@ -53,7 +53,7 @@ paquets: originaux $(BIN) ## Crée les paquets .deb et .rpm, et l'extension GNOM
 
 windows-installateur: originaux windows ## Crée l'installateur Windows (demande nsis)
 	mkdir -p $(SORTIE)
-	makensis -V2 -DVERSION=$(VERSION) -DBUILD=$(CURDIR)/$(APP)/src-tauri/target/$(CIBLE_WINDOWS)/release -DICONE=$(CURDIR)/$(APP)/src-tauri/icons/icon.ico -DSORTIE=$(CURDIR)/$(SORTIE)/Compagnon-$(VERSION)-installateur.exe $(APP)/tools/installateur.nsi
+	makensis -V2 -DVERSION=$(VERSION) -DBUILD=$(CURDIR)/$(APP)/src-tauri/target/$(CIBLE_WINDOWS)/release -DICONE=$(CURDIR)/$(APP)/src-tauri/icons/icon.ico -DLICENCE=$(CURDIR)/LICENSE -DSORTIE=$(CURDIR)/$(SORTIE)/Compagnon-$(VERSION)-installateur.exe $(APP)/tools/installateur.nsi
 	cp Compagnon-windows.zip $(SORTIE)/Compagnon-$(VERSION)-windows.zip
 
 windows: $(APP)/node_modules $(ICONE) ## Crée Compagnon-windows.zip, à copier sur un PC Windows

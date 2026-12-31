@@ -1,5 +1,5 @@
 ; Installateur Windows, pour l'utilisateur seul : ni mot de passe ni droits d'administrateur.
-; makensis -DVERSION=0.1.0 -DBUILD=dossier -DICONE=icon.ico -DSORTIE=fichier.exe installateur.nsi
+; makensis -DVERSION=0.1.0 -DBUILD=dossier -DICONE=icon.ico -DLICENCE=LICENSE -DSORTIE=fichier.exe installateur.nsi
 Unicode true
 SetCompressor /SOLID lzma
 !include MUI2.nsh
@@ -50,7 +50,7 @@ Section
     Abort
   ${EndIf}
   File "${BUILD}/WebView2Loader.dll"
-  File "/oname=LICENSE.txt" "${__FILEDIR__}/../../LICENSE"
+  File "/oname=LICENSE.txt" "${LICENCE}"
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
   CreateShortcut "$SMPROGRAMS\Compagnon.lnk" "$INSTDIR\Compagnon.exe"
   WriteRegStr HKCU "${FICHE}" "DisplayName" "Compagnon"
