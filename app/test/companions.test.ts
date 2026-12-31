@@ -151,3 +151,21 @@ test("le parachute se coupe seulement en vol, et la chute finit au sol", () => {
     assert.equal(t.cut(), false);
   }
 });
+
+test("au repos il se redessine 4 fois par seconde, et 3 quand il dort", () => {
+  const area = { left: 0, top: 0, right: 2000, bottom: 1000 }, c = new Compagnon({ area, mouse: null, windows: [] }, () => 0.5);
+  c.calm = true;
+  const world = { area, mouse: { x: c.pos.x, y: 990 }, windows: [] }, seen = { stand: new Set<string>(), sleep: new Set<string>() }, spent = { stand: 0, sleep: 0 };
+  for (let t = 0; t < 2000; t++) {
+    c.tick(world);
+    if (!c.resting) continue;
+    assert.ok(c.state === "stand" || c.state === "sleep");
+    seen[c.state].add(c.exact(t).join());
+    spent[c.state]++;
+  }
+  assert.ok(spent.sleep > 1000, JSON.stringify(spent));
+  for (const [state, most] of [["stand", 4.5], ["sleep", 3.5]] as const) assert.ok(seen[state].size <= (spent[state] / 25) * most + 2, `${state} : ${seen[state].size} dessins en ${spent[state]} pas`);
+  c.goTo(1500, "run", () => {});
+  c.tick(world);
+  assert.equal(c.resting, false);
+});

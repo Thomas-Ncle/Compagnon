@@ -51,6 +51,9 @@ struct Desktop {
     /// Vrai si la souris et les fenêtres sont visibles : toujours sous Windows et macOS, avec l'extension sous GNOME.
     #[serde(default)]
     bridge: bool,
+    /// Écran de verrouillage de GNOME, où l'extension est coupée. Ailleurs, l'absence se voit à `idle`.
+    #[serde(default)]
+    locked: bool,
 }
 
 fn window(app: &AppHandle) -> Result<WebviewWindow, String> {
@@ -71,13 +74,15 @@ fn from_monitor(app: &AppHandle) -> Result<Desktop, String> {
         .chain(others.iter().filter(|m| m.position() != main.position()))
         .map(|m| Screen { area: area(m), full: false })
         .collect();
-    Ok(Desktop { area: area(&main), mouse: None, windows: vec![], screens, dnd: false, idle: 0.0, bridge: false })
+    Ok(Desktop { area: area(&main), mouse: None, windows: vec![], screens, dnd: false, idle: 0.0, bridge: false, locked: false })
 }
 
 #[tauri::command]
 async fn desktop(app: AppHandle, bridge: State<'_, Bridge>) -> Result<Desktop, String> {
     match bridge.desktop(&app).await {
         Some(state) => Ok(Desktop { bridge: true, ..state }),
+        #[cfg(target_os = "linux")]
+        None if gnome() => Ok(Desktop { locked: bridge.locked().await, ..from_monitor(&app)? }),
         None => from_monitor(&app),
     }
 }

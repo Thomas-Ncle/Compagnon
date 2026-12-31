@@ -142,13 +142,18 @@ export class Compagnon {
     return this.pressing || this.jumping;
   }
 
+  /** Immobile ou endormi depuis un moment. */
+  get resting(): boolean {
+    return this.steady > 5 && !this.anim && !this.moving && (this.state === "stand" || (this.state === "sleep" && this.frame > 26 && this.frame < 119));
+  }
+
   /**
    * Image et horloge avec leur fraction, pour dessiner entre deux images. `ticks` : pas écoulés.
-   * Au repos ou endormi, il garde la cadence d'origine : inutile de redessiner plus souvent.
+   * Au repos il respire à 4 images par seconde, endormi à 3 : inutile de redessiner plus souvent.
    */
   exact(ticks: number): [number, number] {
     if (this.anim) return [Math.min(ANIMS[this.anim.name]!.total, this.anim.frame + this.animClock), ticks / 2];
-    if (this.steady > 5 && (this.state === "stand" || (this.state === "sleep" && this.frame > 26 && this.frame < 119))) return [this.frame, ticks >> 1];
+    if (this.resting) return this.state === "stand" ? [1, Math.floor(ticks / 6) * 3] : [this.frame > 40 ? 60 : 30, Math.floor(ticks / 8) * 4];
     const held = CLIPS[this.state].actions[this.frame + 1]?.goto === this.frame; // il attend sur cette image
     return [this.frame + (held || this.playCount % 2 === 0 ? 0 : 0.5), ticks / 2];
   }

@@ -53,6 +53,7 @@ async function start() {
   let area: Rect = { left: 0, top: 0, right: 0, bottom: 0 };
   let wc = 1, hiddenInWc = false, clock = 0, poster = 0, posterAge = 0, hit = "";
   let mouse: Point = { x: 400, y: 300 }, corner: Point = { x: 0, y: 0 };
+  let still = false, personal = false; // still : personne devant l'écran
   let images: HTMLImageElement[] = [], put = false; // put : rangée le temps d'un plein écran
 
   const drawCompagnon = (c: CanvasRenderingContext2D) => {
@@ -92,6 +93,7 @@ async function start() {
     entered = false;
     images = await loadPosters();
     poster = 0;
+    personal = payload.companion === "perso";
     await load(payload.companion);
     player!.pins.set(WALLS, payload.walls + 1);
     player!.pins.set(FRONT_DOOR, OPEN);
@@ -119,6 +121,7 @@ async function start() {
     if (frame <= DOOR) void emit("room:left"); // sinon, à la fin du repli
   };
   await listen("room:recall", () => { if (goal !== HIDDEN) leave(); });
+  await listen<boolean>("room:still", ({ payload }) => { still = payload; });
   await listen<boolean>("room:quiet", ({ payload }) => {
     put = payload;
     if (put) void invoke("set_visible", { visible: false });
@@ -161,7 +164,7 @@ async function start() {
       }
       return;
     }
-    if (put) return;
+    if (put || (still && shown && frame === goal)) return;
     clock++;
     if (!shown || clock % 25 === 0) {
       const next = { x: area.right - SIZE.width, y: area.bottom - SIZE.height };
@@ -192,6 +195,8 @@ async function start() {
       }
       if (++posterAge > POSTER_TICKS) nextPoster();
     }
+    // Rien ne bouge que la lanterne et les étoiles : 4 images par seconde suffisent.
+    if (!personal && compagnon?.resting && frame === goal && wc === 1 && posterAge > 20 && clock % 6) return;
     player.pins.set(WC, wc);
     player.pins.set(PASSAGE, frame > DOOR ? 2 : 1);
     player.pins.set(PROJECTOR, posterAge < 14 ? 13 + (posterAge >> 1) : 1 + (clock >> 1) % 3);

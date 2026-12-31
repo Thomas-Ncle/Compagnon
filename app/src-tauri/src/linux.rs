@@ -39,6 +39,13 @@ impl Bridge {
         serde_json::from_str(&reply.body().deserialize::<String>().ok()?).ok()
     }
 
+    /// Vrai si l'écran est verrouillé.
+    pub async fn locked(&self) -> bool {
+        let Some(bus) = self.0.as_ref() else { return false };
+        let call = bus.call_method(Some("org.gnome.ScreenSaver"), "/org/gnome/ScreenSaver", Some("org.gnome.ScreenSaver"), "GetActive", &());
+        matches!(tokio::time::timeout(std::time::Duration::from_secs(1), call).await, Ok(Ok(reply)) if reply.body().deserialize::<bool>().unwrap_or(false))
+    }
+
     /// Demande à GNOME d'activer l'extension, comme l'interrupteur de l'application « Extensions ».
     /// « unknown » : GNOME ne l'a pas encore lue, il ne cherche les nouvelles extensions qu'à l'ouverture de session.
     /// « off » : toutes les extensions sont coupées ; c'est un choix de l'utilisateur, on n'y touche pas.

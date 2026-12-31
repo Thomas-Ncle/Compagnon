@@ -8,7 +8,7 @@ import { passage, screenAt, type Screen } from "./core/screens.ts";
 import { normalize, type Companion, type Quiet, type Settings } from "./settings.ts";
 import { Sounds } from "./sounds.ts";
 
-type Desktop = World & { screens: Screen[]; dnd: boolean; idle: number; bridge: boolean };
+type Desktop = World & { screens: Screen[]; dnd: boolean; idle: number; bridge: boolean; locked: boolean };
 
 const SCALE = 0.45;
 const FEET: Point = { x: 225, y: 410 }; // position des pieds dans la fenêtre de 450 x 510
@@ -123,7 +123,7 @@ class Page {
 
 const PHRASES = ["Pense à boire un verre d'eau !", "Une petite pause ? Regarde au loin vingt secondes.", "Tu as enregistré ton travail ?", "Redresse-toi, tu verras mieux !"];
 const NIGHT = { from: 22, to: 7 };
-const AWAY = 5 * 60_000; // absence, en ms, au bout de laquelle il salue le retour
+const AWAY = 5 * 60_000; // absence, en ms, au bout de laquelle il s'endort ; il salue le retour
 const DAY = 24 * 3600_000; // entre deux recherches de mise à jour
 const CHECK = 25; // le bureau est relu en entier une fois par seconde
 
@@ -151,6 +151,7 @@ async function start() {
   const room = new Page("room"), tower = new Page("tower");
   await Promise.all([room.init(), tower.init()]);
 
+  let away = false; // personne devant l'écran
   const apply = () => {
     sounds.enabled = settings.sound && quiet !== "sleep";
     sounds.volume = settings.volume;
@@ -160,7 +161,9 @@ async function start() {
     compagnon.mischief = settings.mischief;
     compagnon.size = settings.size;
     const hour = new Date().getHours();
-    const calm = quiet === "sleep" || (settings.night && (hour >= NIGHT.from || hour < NIGHT.to));
+    const gone = seen.locked || (seen.idle > AWAY && !compagnon.music);
+    if (gone !== away) void emit("room:still", away = gone);
+    const calm = away || quiet === "sleep" || (settings.night && (hour >= NIGHT.from || hour < NIGHT.to));
     if (calm && !compagnon.calm) compagnon.halt();
     compagnon.calm = calm;
   };
@@ -170,8 +173,12 @@ async function start() {
   };
   const kindness = () => (compagnon.playful - compagnon.nasty + 9) / 18;
 
+  let mouseStill = false;
   const refresh = async () => {
-    seen = await invoke<Desktop>("desktop");
+    const now = await invoke<Desktop>("desktop");
+    if (now.locked) return void (seen.locked = true); // l'extension se tait alors : il garde ce qu'il savait
+    seen = now;
+    mouseStill = world.mouse?.x === seen.mouse?.x && world.mouse?.y === seen.mouse?.y;
     world.mouse = seen.mouse;
     world.windows = seen.windows;
     if (!seen.screens.length) seen.screens = [{ area: seen.area, full: false }];
@@ -399,6 +406,12 @@ async function start() {
       await refresh();
       return check();
     }
+    // Personne ne regarde : une fois endormi, ou l'écran verrouillé, il attend le retour sans rien calculer.
+    if (away && !compagnon.pressing && (seen.locked || (compagnon.state === "sleep" && compagnon.resting))) {
+      await new Promise((r) => setTimeout(r, 480));
+      await refresh();
+      return check();
+    }
     if (returning && compagnon.pos.x < world.area.right - 100) {
       returning = false;
       void emit("room:close");
@@ -407,7 +420,7 @@ async function start() {
       world.mouse = await invoke<Point>("cursor");
       screen = screenAt(seen.screens, world.mouse); // on peut le poser sur un autre écran
       world.area = seen.screens[screen]?.area ?? world.area;
-    } else if (compagnon.tracksMouse || clock % 5 === 0) await refresh();
+    } else if (compagnon.tracksMouse || checking || (compagnon.resting && mouseStill && !menu.isOpen ? clock % CHECK === 12 : clock % 5 === 0)) await refresh(); // 2 fois par seconde au repos, sinon 5
     if (checking) {
       await check();
       if (where !== "desk") return void clock++;
@@ -435,8 +448,8 @@ async function start() {
     }
     const half = clock >> 1, exact = compagnon.exact(clock++);
     // Inutile de redessiner la même image.
-    const look = [compagnon.state, compagnon.frame, name, compagnon.anim?.frame, name && library.has(name), compagnon.headAngle.toFixed(1),
-      compagnon.rotation.toFixed(1), compagnon.direction, compagnon.size, half, exact].join();
+    const look = [compagnon.state, name, compagnon.anim?.frame, name && library.has(name), compagnon.headAngle.toFixed(1),
+      compagnon.rotation.toFixed(1), compagnon.direction, compagnon.size, exact, ...(who === "perso" ? [compagnon.frame, half] : [])].join();
     if (look !== drawn) draw(base, library, compagnon, half, exact);
     drawn = look;
   };
