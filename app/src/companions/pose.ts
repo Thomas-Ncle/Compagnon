@@ -149,6 +149,14 @@ function soften(p: Pose, base: Pose, k: number): Pose {
     legs: pair(p.legs, base.legs), arms: pair(p.arms, base.arms), head: mix(0, p.head, k), tail: mix(base.tail, p.tail, k) };
 }
 
+/** Passage d'un geste à l'autre : `k` va de 0, l'ancien, à 1, le nouveau. La hauteur saute avec la position : elle n'est pas adoucie. */
+export function blend(from: Pose, to: Pose, k: number): Pose {
+  if (k >= 1) return to;
+  const s = k * k * (3 - 2 * k), pair = (a: [number, number], b: [number, number]): [number, number] => [mix(a[0], b[0], s), mix(a[1], b[1], s)];
+  return { ...to, tilt: mix(from.tilt, to.tilt, s), zoom: mix(from.zoom, to.zoom, s), squash: mix(from.squash, to.squash, s), head: mix(from.head, to.head, s),
+    tail: mix(from.tail, to.tail, s), lie: mix(from.lie, to.lie, s), legs: pair(from.legs, to.legs), arms: pair(from.arms, to.arms) };
+}
+
 export function poseFor(name: string, state: string, frame: number, headAngle: number, clock: number, stick = false): Pose {
   if (name === "ia") {
     const base = rest(clock), known = state in CLIPS ? (state as State) : "stand";

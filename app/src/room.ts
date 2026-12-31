@@ -61,7 +61,7 @@ async function start() {
     c.translate(x, y - 60 * (x / INSIDE.right)); // le sol monte vers le fond
     c.scale(compagnon.direction * 0.45, 0.45);
     c.translate(-300, -310);
-    sprite!.draw(c, compagnon.state, compagnon.frame, compagnon.headAngle, clock >> 1, compagnon.direction < 0);
+    sprite!.draw(c, compagnon.state, compagnon.frame, compagnon.headAngle, clock >> 1, compagnon.direction < 0, compagnon.exact(clock));
   };
   const drawPoster = (c: CanvasRenderingContext2D) => {
     c.globalAlpha *= Math.min(1, posterAge / 20);
@@ -197,7 +197,7 @@ async function start() {
     player.pins.set(PROJECTOR, posterAge < 14 ? 13 + (posterAge >> 1) : 1 + (clock >> 1) % 3);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, SIZE.width, SIZE.height);
-    player.draw(ctx, "main", frame, 0, clock >> 1, false);
+    player.draw(ctx, "main", frame, 0, clock >> 1, false, [frame, clock / 2]);
   });
 }
 start().catch((e) => { document.title = String(e); console.error(e); });

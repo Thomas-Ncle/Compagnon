@@ -8,6 +8,7 @@ type Op =
 /** élément, matrice, transparence, puis au besoin : nombre d'éléments découpés par ce masque (-1 : aucun), ombrage, image d'apparition */
 type Placement = [number, ...Matrix, number, number?, number?, number?];
 type Char = { ops?: Op[]; frames?: Placement[][] };
+import type { Cut } from "./core/tower.ts";
 export type Movie = {
   states: Record<string, number>;
   offset: Matrix;
@@ -18,6 +19,8 @@ export type Movie = {
 };
 
 /** Ce qui sait dessiner un compagnon ou un décor : des fichiers (Player) ou du code (companions/). */
+/** Image et horloge, avec leur fraction. */
+export type Exact = [frame: number, clock: number];
 export interface Drawer {
   /** Image imposée (à partir de 1) à un élément qui, sinon, tourne en boucle. */
   readonly pins: Map<number, number>;
@@ -25,10 +28,15 @@ export interface Drawer {
   readonly hooks: Map<number, (ctx: CanvasRenderingContext2D) => void>;
   /** Image courante (à partir de 0) d'un élément imbriqué apparu à l'image `born` de son parent. */
   timing: ((id: number, born: number) => number) | null;
+  /** Fusée : le parachute a été coupé en vol. */
+  cut?: Cut | null;
   /** À appeler au début d'une animation. */
   shuffle(): void;
-  /** Dessine l'image `frame` (à partir de 1) ; `clock` anime les éléments imbriqués. */
-  draw(ctx: CanvasRenderingContext2D, state: string, frame: number, headAngle: number, clock: number, mirrored: boolean): void;
+  /**
+   * Dessine l'image `frame` (à partir de 1) ; `clock` anime les éléments imbriqués.
+   * `exact` : les mêmes avec leur fraction, pour qui sait dessiner entre deux images.
+   */
+  draw(ctx: CanvasRenderingContext2D, state: string, frame: number, headAngle: number, clock: number, mirrored: boolean, exact?: Exact): void;
 }
 
 const HEAD = 64; // élément « tete » de l'état stand

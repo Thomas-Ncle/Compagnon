@@ -4,10 +4,12 @@ import { quillBack, quillFront, QUILL_HITS, QUILL_TOTAL, skyBack, skyFront, SKY_
 import { duelBack, duelFront, HITS } from "../src/companions/duel.ts";
 import { drawFlight, drawRoom } from "../src/companions/decor.ts";
 import { drawCompanion, isStick, type Ctx } from "../src/companions/draw.ts";
-import { poseFor } from "../src/companions/pose.ts";
+import { load } from "../src/companions/index.ts";
+import { blend, poseFor } from "../src/companions/pose.ts";
 import { notesFor } from "../src/companions/voice.ts";
 import { ANIMS } from "../src/core/anims.ts";
-import { CLIPS } from "../src/core/compagnon.ts";
+import { CLIPS, Compagnon } from "../src/core/compagnon.ts";
+import { GROUND, plunge, Tower } from "../src/core/tower.ts";
 import { normalize } from "../src/settings.ts";
 
 /** Faux canevas : refuse les nombres absurdes et compte les dessins. */
@@ -84,4 +86,68 @@ test("les batailles se dessinent en entier, sons calés sur les coups", () => {
 test("les mises à jour sont annoncées, sauf si on les coupe", () => {
   assert.equal(normalize({}).updates, true);
   assert.equal(normalize({ updates: false }).updates, false);
+});
+
+test("tout se dessine aussi entre deux images", async () => {
+  for (const who of ["robot", "renard", "gribouille", "virgule"] as const) {
+    for (const [name, state, total] of [...Object.entries(CLIPS).map(([s, c]) => ["ia", s, c.total] as const), ...Object.entries(ANIMS).map(([n, a]) => [n, "main", a.total] as const)]) {
+      const drawer = await load(who, name);
+      for (let f = 1; f <= total; f += 0.5) {
+        const { ctx, count } = fake();
+        drawer.draw(ctx, state, Math.floor(f), 5, Math.floor(f), false, [Math.min(f, total), f]);
+        assert.ok(count() > 10, `${who} ${name} ${state} ${f}`);
+      }
+    }
+    for (let f = 1; f <= 353; f += 0.3) { const { ctx, count } = fake(); drawFlight(ctx, who, f, false, f); assert.ok(count() > 0); }
+  }
+});
+
+test("la marche avance d'une demi-image par pas, sans changer de vitesse", () => {
+  const area = { left: 0, top: 0, right: 2000, bottom: 1000 }, world = { area, mouse: { x: 1800, y: 990 }, windows: [] };
+  const c = new Compagnon(world, () => 0.5);
+  c.goTo(1500, "run", () => {});
+  const seen: number[] = [];
+  for (let t = 0; t < 30; t++) { c.tick(world); if (c.state === "run") seen.push(c.exact(t)[0]); }
+  const steps = seen.slice(1).map((f, i) => f - seen[i]!).filter((d) => d > 0);
+  assert.ok(seen.some((f) => f % 1 === 0.5) && steps.length > 20 && steps.every((d) => d === 0.5), String(seen));
+});
+
+test("la fusée ne recule jamais, et attend sans trembler", () => {
+  const t = new Tower(() => 0.5);
+  let before = 0, waited = 0;
+  while (!t.done) {
+    for (const k of [0, 0.2, 0.5, 0.99]) {
+      const [frame] = t.exact(k);
+      assert.ok(frame >= before && frame <= 353, `${before} puis ${frame}`);
+      before = frame;
+      if (t.waiting) { waited++; assert.equal(frame, 148); }
+    }
+    t.tick();
+  }
+  assert.ok(waited > 100);
+});
+
+test("un changement de geste part de l'ancienne pose et finit sur la nouvelle", () => {
+  const a = poseFor("ia", "run", 3, 0, 3), b = poseFor("ia", "stand", 1, 0, 3);
+  assert.deepEqual(blend(a, b, 0).arms, a.arms);
+  assert.deepEqual(blend(a, b, 1), b);
+  const half = blend(a, b, 0.5).tilt;
+  assert.ok(half > Math.min(a.tilt, b.tilt) && half < Math.max(a.tilt, b.tilt));
+});
+
+test("le parachute se coupe seulement en vol, et la chute finit au sol", () => {
+  for (const at of [176, 200, 240, 299]) {
+    const t = new Tower(() => 0.5), sounds: string[] = [];
+    let steps = 0, height = 0;
+    while (!t.done) {
+      if (t.frame < 176) assert.equal(t.cut(), false);
+      if (t.frame === at && !t.plunging) { assert.equal(t.cut(), true); assert.equal(t.cut(), false); }
+      t.tick();
+      if (t.sound) sounds.push(t.sound);
+      if (t.plunging) { steps++; const y = plunge(t.severed(0.5)!); assert.ok(y >= height && y <= GROUND); height = y; }
+      for (const who of ["robot", "gribouille"] as const) { const { ctx, count } = fake(), [f, clock] = t.exact(0.5); drawFlight(ctx, who, f, false, clock, t.severed(0.5)); assert.ok(count() > 0); }
+    }
+    assert.ok(steps <= 15 && sounds.includes("tower_268"), `${at} : ${steps} pas, ${sounds}`);
+    assert.equal(t.cut(), false);
+  }
 });

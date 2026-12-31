@@ -93,6 +93,8 @@ export class Compagnon {
   private wasMoving = false;
   private frameCount = 0;
   private playCount = 1;
+  private shown: State = "stand";
+  private steady = 0; // pas écoulés depuis le dernier changement d'état
   private press: Point = { x: 0, y: 0 };
   private wanderX: number;
   private world: World;
@@ -140,6 +142,17 @@ export class Compagnon {
     return this.pressing || this.jumping;
   }
 
+  /**
+   * Image et horloge avec leur fraction, pour dessiner entre deux images. `ticks` : pas écoulés.
+   * Au repos ou endormi, il garde la cadence d'origine : inutile de redessiner plus souvent.
+   */
+  exact(ticks: number): [number, number] {
+    if (this.anim) return [Math.min(ANIMS[this.anim.name]!.total, this.anim.frame + this.animClock), ticks / 2];
+    if (this.steady > 5 && (this.state === "stand" || (this.state === "sleep" && this.frame > 26 && this.frame < 119))) return [this.frame, ticks >> 1];
+    const held = CLIPS[this.state].actions[this.frame + 1]?.goto === this.frame; // il attend sur cette image
+    return [this.frame + (held || this.playCount % 2 === 0 ? 0 : 0.5), ticks / 2];
+  }
+
   /** À appeler 25 fois par seconde. */
   tick(world: World): void {
     this.world = world;
@@ -157,6 +170,8 @@ export class Compagnon {
     else if (this.jumping) this.stepJump();
     if (this.climbing === null && this.rotation) this.rotation = Math.abs(this.rotation) < 2 ? 0 : this.rotation * 0.7;
     this.updateHead();
+    this.steady = this.state === this.shown ? this.steady + 1 : 0;
+    this.shown = this.state;
     if (this.falling) return;
     if (this.anim) this.stepAnim();
     else this.stepClip();

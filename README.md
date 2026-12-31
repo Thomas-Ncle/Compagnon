@@ -47,7 +47,7 @@ La recherche se coupe dans les réglages.
 |---|---|
 | Glisser | Il se laisse porter, et se pose sur une fenêtre ou sur le sol. |
 | Le lâcher en l'air | Il s'accroche à la souris. Secoue-la pour le faire tomber. |
-| Clic droit | Son menu : le féliciter, le gronder, lui demander un numéro, un tour en fusée ou une visite de sa chambre. |
+| Clic droit | Son menu : le féliciter, le gronder, lui demander un numéro, un tour en fusée ou une visite de sa chambre. Pendant la descente en parachute, clique sur la toile pour la couper. |
 | « Réglages… » | Personnage, taille, sons, bêtises permises, plein écran, nuit. |
 
 Félicite-le ou gronde-le : son caractère change avec le temps.

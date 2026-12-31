@@ -1,7 +1,7 @@
 import { Compagnon, type Point, type Rect, type World } from "./core/compagnon.ts";
 import { Menu, type Order } from "./menu.ts";
 import { load, personal, resolve } from "./companions/index.ts";
-import type { Drawer } from "./player.ts";
+import type { Drawer, Exact } from "./player.ts";
 import { every, TICK } from "./clock.ts";
 import { emit, invoke, listen } from "./tauri.ts";
 import { passage, screenAt, type Screen } from "./core/screens.ts";
@@ -43,7 +43,7 @@ class Library {
   }
 }
 
-function draw(base: Drawer, library: Library, s: Compagnon, clock: number) {
+function draw(base: Drawer, library: Library, s: Compagnon, clock: number, exact: Exact) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.translate(FEET.x, FEET.y);
@@ -52,8 +52,8 @@ function draw(base: Drawer, library: Library, s: Compagnon, clock: number) {
   ctx.translate(-300, -310);
   const player = s.anim && library.get(s.anim.name);
   if (player && s.anim!.name === "panneau") player.hooks.set(PANEL_TEXT, (c) => writeOnPanel(c, headline));
-  if (player) player.draw(ctx, "main", s.anim!.frame, 0, clock, false);
-  else base.draw(ctx, s.state, s.frame, s.headAngle, clock, s.direction < 0);
+  if (player) player.draw(ctx, "main", s.anim!.frame, 0, clock, false, exact);
+  else base.draw(ctx, s.state, s.frame, s.headAngle, clock, s.direction < 0, exact);
 }
 
 function bodyRect(rotation: number, size: number): Rect {
@@ -433,11 +433,11 @@ async function start() {
       } else if (e.type === "moveWindow") await invoke("move_window", { id: e.id, x: e.x, y: e.y });
       else if (e.type === "moveMouse") await invoke("move_mouse", { x: e.x, y: e.y });
     }
-    const half = clock++ >> 1;
-    // Ses images changent 12,5 fois par seconde : inutile de redessiner la même.
+    const half = clock >> 1, exact = compagnon.exact(clock++);
+    // Inutile de redessiner la même image.
     const look = [compagnon.state, compagnon.frame, name, compagnon.anim?.frame, name && library.has(name), compagnon.headAngle.toFixed(1),
-      compagnon.rotation.toFixed(1), compagnon.direction, compagnon.size, half].join();
-    if (look !== drawn) draw(base, library, compagnon, half);
+      compagnon.rotation.toFixed(1), compagnon.direction, compagnon.size, half, exact].join();
+    if (look !== drawn) draw(base, library, compagnon, half, exact);
     drawn = look;
   };
 

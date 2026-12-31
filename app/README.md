@@ -12,7 +12,7 @@ Les commandes se lancent depuis la racine du projet ; `make` seul les liste.
   Posé juste au-dessus d'une fenêtre ou lancé d'un geste vif, il tombe.
 - Icône dans la barre du haut : envoyer le compagnon dans sa chambre ou le rappeler, sons, réglages, quitter. Sous GNOME, demande l'extension AppIndicator, présente d'office sur Ubuntu ; sans elle, le compagnon marche sans icône.
 - Chambre : cliquer sur la porte (sortir), les meubles ou le projecteur (affiche suivante). En pause, seule la porte reste : cliquer dessus le fait revenir.
-- Tour en fusée : cliquer sur l'interrupteur quand il clignote (sinon il s'enclenche seul après 9 s). Le compagnon doit être au sol.
+- Tour en fusée : cliquer sur l'interrupteur quand il clignote (sinon il s'enclenche seul après 9 s). Pendant la descente, un clic sur le parachute le coupe : il tombe, sonné mais indemne. Le compagnon doit être au sol.
 - Info du jour : une phrase et la date. Spontanée quand il s'ennuie, au plus tous les quarts d'heure.
 - Réglages (menu, « Réglages… ») : compagnon, taille, volume, bêtises permises et fréquence, conduite en plein écran et en « Ne pas déranger » (disparaître, chambre, dormir, ignorer), nuit, musique, retour, écrans, décor, dossier des affiches, lancement automatique. Attraper la souris et déplacer les fenêtres sont coupés au départ.
 - Mode bataille (réglages, Gribouille et Virgule seulement) : « Fais ton show » devient une bataille en avion de papier, un duel à l'épée

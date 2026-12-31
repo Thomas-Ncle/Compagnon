@@ -1,5 +1,6 @@
 // Décors originaux : le grenier et la fusée. Mêmes repères que room.ts et tower.ts, qui gèrent les clics.
 import { disc, drawCompanion, isStick, line, shape, slab, type Ctx, type Drawn } from "./draw.ts";
+import { descent, GROUND, PEAK, plunge, type Cut } from "../core/tower.ts";
 import { poseFor } from "./pose.ts";
 
 /** Mur, rayures, plinthe : un jeu de couleurs par papier peint. */
@@ -97,11 +98,10 @@ function hatch(c: Ctx, up: number, door: number): void {
   c.restore();
 }
 
-const PEAK = 650, GROUND = 1200;
 const ease = (k: number) => { const v = Math.max(0, Math.min(1, k)); return v * v * (3 - 2 * v); };
 
 /** Le vol : décollage, attente en l'air, puis descente en parachute. `frame` va de 1 à 353, l'attente est à 148. */
-export function drawFlight(c: Ctx, who: Drawn, frame: number, blink: boolean, clock: number): void {
+export function drawFlight(c: Ctx, who: Drawn, frame: number, blink: boolean, clock: number, cut: Cut | null = null): void {
   const gone = ease((frame - 318) / 34), base = GROUND + 130 * Math.max(gone, 1 - ease(frame / 22));
   slab(c, "#46535f", 160, base - 14, 180, 40, 8); // pas de tir
   for (let i = 0; i < 6; i++) shape(c, i % 2 ? "#2c353e" : "#f2c14e", [[168 + i * 28, base - 14], [182 + i * 28, base - 14], [190 + i * 28, base - 4], [176 + i * 28, base - 4]]);
@@ -131,8 +131,10 @@ export function drawFlight(c: Ctx, who: Drawn, frame: number, blink: boolean, cl
     return;
   }
   // La fusée repart seule, il descend en parachute.
-  if (frame < 200) rocket(c, who, 250, nose - (frame - 166) ** 2 * 1.2, false, true, clock);
-  const down = Math.min(1, (frame - 166) / 134), y = PEAK + (GROUND - PEAK) * down, x = 250 + 24 * Math.sin((frame - 166) / 11) * (1 - down), folded = ease((frame - 300) / 16);
+  const since = cut ? cut.from + cut.age : frame;
+  if (since < 200) rocket(c, who, 250, nose - (since - 166) ** 2 * 1.2, false, true, clock);
+  if (cut) return severed(c, who, frame, clock, cut);
+  const y = descent(frame), x = sway(frame), folded = ease((frame - 300) / 16);
   if (folded < 1) {
     const top = y - 190 + 150 * folded, wide = 74 * ease((frame - 168) / 10) * (1 + 0.5 * folded);
     c.save();
@@ -150,6 +152,49 @@ export function drawFlight(c: Ctx, who: Drawn, frame: number, blink: boolean, cl
   }
   if (frame < 300) companion(c, who, x, y, "ia", "drag", 1, clock);
   else companion(c, who, 250, GROUND, "sourire2", "main", Math.min(28, 6 + ((frame - 300) >> 1)), clock);
+}
+
+/** Balancement au bout du parachute. */
+export const sway = (frame: number) => 250 + 24 * Math.sin((frame - 166) / 11) * (1 - Math.min(1, (frame - 166) / 134));
+
+/** Parachute coupé : la toile s'envole en se chiffonnant, lui tombe, s'aplatit, voit des étoiles, puis se relève. */
+function severed(c: Ctx, who: Drawn, frame: number, clock: number, cut: Cut): void {
+  const gone = cut.age / 26, from = sway(cut.from), start = descent(cut.from), landed = frame - 300;
+  if (gone < 1) {
+    c.save();
+    c.globalAlpha *= 1 - gone * gone;
+    c.translate(from - 5 * cut.age, start - 190 - 7 * cut.age);
+    c.rotate(-0.045 * cut.age);
+    for (const s of [-1, -0.4, 0.4, 1]) line(c, "#59636d", 2, [[s * 74, 0], [s * 60 + 9 * Math.sin(clock / 2 + s * 3), 46], [s * 66 + 14 * Math.sin(clock / 2 + s * 3 + 1), 84]]); // suspentes tranchées
+    const puff = 1 - 0.45 * gone + 0.06 * Math.sin(clock);
+    for (const [k, color] of [[1, "#3fa7d6"], [0.45, "#fff6e9"]] as const) {
+      c.beginPath();
+      c.ellipse(0, 0, 74 * k * puff, 58 * (1.3 - 0.5 * puff), 0, Math.PI, 0);
+      c.fillStyle = color;
+      c.fill();
+    }
+    c.restore();
+  }
+  const y = plunge(cut), x = from + (250 - from) * ((y - start) / Math.max(1, GROUND - start));
+  if (landed < 0) {
+    for (const [dx, long] of [[-26, 40], [0, 62], [26, 40]] as const) line(c, "#9fb0bf", 3, [[x + dx, y - 104], [x + dx, y - 104 - Math.min(long, cut.age * 9)]]); // la vitesse
+    return companion(c, who, x, y, "ia", "drag", 1, clock * 2);
+  }
+  if (landed < 10) for (let i = 0; i < 6; i++) { // poussière
+    const k = landed / 10, dx = (i - 2.5) * 26 * (0.4 + k);
+    c.save();
+    c.globalAlpha *= 0.7 * (1 - k);
+    disc(c, "#dfe5ea", 250 + dx, GROUND - 6 - 10 * k, 7 + 9 * k);
+    c.restore();
+  }
+  if (landed < 9) companion(c, who, 250, GROUND, "ia", "drag", 29 + Math.max(0, landed - 2), clock);
+  else if (landed < 30) {
+    companion(c, who, 250, GROUND, "se_fait_gronder", "main", 9 + (landed - 9), clock);
+    for (let i = 0; i < 4; i++) { // des étoiles tournent au-dessus de sa tête
+      const a = landed * 0.35 + (i * Math.PI) / 2, px = 254 + 34 * Math.cos(a), py = GROUND - 104 + 9 * Math.sin(a);
+      shape(c, i % 2 ? "#ffd166" : "#9fd3e6", [[px, py - 8], [px + 3, py - 2], [px + 8, py], [px + 3, py + 2], [px, py + 8], [px - 3, py + 2], [px - 8, py], [px - 3, py - 2]]);
+    }
+  } else companion(c, who, 250, GROUND, "sourire2", "main", Math.min(28, 6 + (landed - 30)), clock);
 }
 
 function companion(c: Ctx, who: Drawn, x: number, y: number, name: string, state: string, frame: number, clock: number): void {

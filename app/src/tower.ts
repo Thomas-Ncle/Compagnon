@@ -1,7 +1,8 @@
 // La grande attraction (une tour en fusée), dans une fenêtre provisoire autour du compagnon.
 import { every } from "./clock.ts";
 import type { Rect } from "./core/compagnon.ts";
-import { SPARK, SWITCH, Tower, TOWER_FPS } from "./core/tower.ts";
+import { sway } from "./companions/decor.ts";
+import { descent, SPARK, SWITCH, Tower, TOWER_FPS } from "./core/tower.ts";
 import { load } from "./companions/index.ts";
 import type { Drawer } from "./player.ts";
 import type { Companion } from "./settings.ts";
@@ -20,8 +21,9 @@ canvas.height = SIZE.height * dpr;
 
 async function start() {
   let sounds: Sounds | null = null, player: Drawer | null = null, tower: Tower | null = null;
-  let size = 1, side = 1, ceiling = 0, clickable = false;
+  let size = 1, side = 1, ceiling = 0, zone = "", severable = false;
 
+  let stepped = 0; // heure du dernier pas
   const draw = () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, SIZE.width, SIZE.height);
@@ -37,7 +39,9 @@ async function start() {
     player.pins.set(SPARK, Math.max(1, tower.sparkFrame));
     if (tower.sparkFrame) player.hooks.delete(SPARK);
     else player.hooks.set(SPARK, () => {});
-    player.draw(ctx, "main", tower.frame, 0, 0, false);
+    const k = Math.max(0, Math.min(1, ((performance.now() - stepped) * TOWER_FPS) / 1000));
+    player.cut = tower.severed(k);
+    player.draw(ctx, "main", tower.frame, 0, 0, false, tower.exact(k));
     ctx.restore();
   };
 
@@ -62,9 +66,11 @@ async function start() {
       sounds.enabled = sound;
       sounds.volume = volume;
       size = scale;
+      severable = companion !== "perso"; // les images d'un personnage personnel ne prévoient pas cette chute
       side = x < (area.left + area.right) / 2 ? 1 : -1; // la Tour s'élève du côté où il y a de la place
       ceiling = Math.max(0, SIZE.height - (area.bottom - area.top));
       tower = new Tower();
+      stepped = performance.now();
       draw();
       const corner = { x: Math.round(x - (side > 0 ? BEFORE : SIZE.width - BEFORE)), y: Math.round(area.bottom - SIZE.height) };
       await invoke("place", corner);
@@ -78,21 +84,43 @@ async function start() {
   });
 
   window.addEventListener("contextmenu", (e) => e.preventDefault());
-  canvas.addEventListener("click", () => tower?.press()); // seul l'interrupteur reçoit les clics
+  // Seuls l'interrupteur, puis le parachute reçoivent les clics.
+  canvas.addEventListener("click", () => {
+    if (!tower) return;
+    if (tower.waiting) tower.press();
+    else if (severable && tower.cut()) void sounds?.play("cris").catch(console.error);
+  });
+  /** Zone cliquable du moment, dans le dessin. */
+  const target = (): Rect | null => {
+    if (tower!.waiting) return BUTTON;
+    if (!severable || !tower!.gliding) return null;
+    const x = sway(tower!.frame), y = descent(tower!.frame);
+    return { left: x - 84, top: y - 256, right: x + 84, bottom: y + 6 };
+  };
+
+  // La logique et les sons gardent leurs 12 pas par seconde ; le dessin suit l'écran, sans dépasser 60 images par seconde.
+  let painted = 0;
+  const paint = (now: number) => {
+    requestAnimationFrame(paint);
+    if (!tower || now - painted < 15) return;
+    painted = now;
+    draw();
+  };
+  requestAnimationFrame(paint);
 
   await emit("tower:ready");
   await every(1000 / TOWER_FPS, async () => {
     if (!tower) return;
     tower.tick();
+    stepped = performance.now();
     if (tower.done) return finish();
     if (tower.sound) void sounds!.play(tower.sound).catch(console.error);
     draw();
-    if (tower.waiting !== clickable) {
-      clickable = tower.waiting;
-      const { left, top, right, bottom } = BUTTON, at = (v: number) => (side > 0 ? BEFORE : SIZE.width - BEFORE) + side * size * (v - CENTER);
-      const up = (v: number) => SIZE.height + size * (v - SIZE.height);
-      await invoke("set_hit_area", { rects: clickable ? [{ left: Math.min(at(left), at(right)), top: up(top), right: Math.max(at(left), at(right)), bottom: up(bottom) }] : [] });
-    }
+    const area = target(), at = (v: number) => (side > 0 ? BEFORE : SIZE.width - BEFORE) + side * size * (v - CENTER), up = (v: number) => SIZE.height + size * (v - SIZE.height);
+    const rects = area ? [{ left: Math.min(at(area.left), at(area.right)), top: up(area.top), right: Math.max(at(area.left), at(area.right)), bottom: up(area.bottom) }] : [];
+    if (zone === (zone = JSON.stringify(rects))) return;
+    canvas.style.cursor = area ? "pointer" : "";
+    await invoke("set_hit_area", { rects });
   });
 }
 start().catch((e) => { document.title = String(e); console.error(e); });
