@@ -50,6 +50,7 @@ Section
     Abort
   ${EndIf}
   File "${BUILD}/WebView2Loader.dll"
+  File "/oname=LICENSE.txt" "${__FILEDIR__}/../../LICENSE"
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
   CreateShortcut "$SMPROGRAMS\Compagnon.lnk" "$INSTDIR\Compagnon.exe"
   WriteRegStr HKCU "${FICHE}" "DisplayName" "Compagnon"
@@ -70,6 +71,7 @@ SectionEnd
 Section "Uninstall"
   Delete "$INSTDIR\Compagnon.exe"
   Delete "$INSTDIR\WebView2Loader.dll"
+  Delete "$INSTDIR\LICENSE.txt"
   Delete "$INSTDIR\Desinstaller.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Compagnon.lnk"

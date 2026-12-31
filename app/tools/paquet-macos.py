@@ -28,10 +28,12 @@ with open(f"{app}/Contents/Info.plist", "wb") as f:
         "CFBundleShortVersionString": version, "CFBundleVersion": version, "CFBundleDevelopmentRegion": "fr",
         "LSMinimumSystemVersion": "11.0", "LSUIElement": True, "NSHighResolutionCapable": True,
     }, f)
+shutil.copyfile(f"{here}/../../LICENSE", f"{app}/Contents/Resources/LICENSE.txt") # avant la signature, qui couvre tout le dossier
 # Signature anonyme : gratuite, et exigée par les Mac récents pour lancer un programme.
 run("codesign", "--force", "--deep", "--sign", "-", app)
 run("codesign", "--verify", "--strict", app)
 
+shutil.copyfile(f"{here}/../../LICENSE", f"{folder}/LICENSE.txt")
 open(f"{folder}/LISEZMOI.txt", "w", encoding="utf-8").write("""Compagnon pour macOS
 
 1. Glisse « Compagnon » dans ton dossier Applications, puis ouvre-le.
@@ -47,6 +49,9 @@ Après une mise à jour, macOS peut les redemander.
 
 Pour l'enlever : décoche le lancement à l'ouverture de session dans ses réglages, quitte-le, puis mets-le à la corbeille.
 Ses réglages sont dans ~/Library/Application Support/fr.compagnon.app
+
+Logiciel libre, sous licence GPL version 3 ou ultérieure (fichier LICENSE.txt). Copyright (C) 2026 Thomas-Ncle
+Sources : https://github.com/Thomas-Ncle/Compagnon
 """)
 if os.path.exists(out): os.remove(out)
 run("ditto", "-c", "-k", "--keepParent", folder, out)

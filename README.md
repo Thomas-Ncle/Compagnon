@@ -115,5 +115,8 @@ Envie d'aller plus loin ? Lis les [détails techniques](app/README.md) ou la [pi
 
 ## 💛 Licence et crédits
 
-Le code et les personnages sont sous [licence MIT](LICENSE) : utilise-les, modifie-les et partage-les, en gardant la mention de l'auteur.
+Copyright © 2026 Thomas-Ncle. Le code et les personnages sont libres, sous [licence GPL v3](LICENSE) ou ultérieure : utilise-les, modifie-les et partage-les. Si tu partages ta version, garde la même licence et donne aussi son code.
+
+Jusqu'à la 0.1.2, Compagnon était publié sous licence MIT.
+
 Les affiches de la chambre sont du domaine public ([auteurs et sources](app/web/affiches/SOURCES.md)).

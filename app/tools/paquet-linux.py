@@ -20,11 +20,14 @@ put("usr/bin/compagnon", copy=program, mode=0o755)
 put("usr/share/icons/hicolor/256x256/apps/compagnon.png", copy=f"{here}/../src-tauri/icons/icon.png")
 put("usr/share/applications/fr.compagnon.desktop",
     f"[Desktop Entry]\nType=Application\nName=Compagnon\nComment={ABOUT}\nExec=/usr/bin/compagnon\nIcon=compagnon\nCategories=Game;\nStartupWMClass=compagnon\n")
-put("usr/share/doc/compagnon/copyright", copy=f"{here}/../../LICENSE")
+put("usr/share/doc/compagnon/copyright",
+    "Compagnon\nCopyright (C) 2026 Thomas-Ncle\nLicence : GPL, version 3 ou ultérieure. Sources : https://github.com/Thomas-Ncle/Compagnon\n\n"
+    + open(f"{here}/../../LICENSE", encoding="utf-8").read())
 for name in ("extension.js", "metadata.json"):
     put(f"usr/share/gnome-shell/extensions/compagnon@local/{name}", copy=f"{here}/../gnome-extension/compagnon@local/{name}")
 with zipfile.ZipFile(f"{out}/Compagnon-{version}-extension-gnome.zip", "w", zipfile.ZIP_DEFLATED) as z:
     for name in ("extension.js", "metadata.json"): z.write(f"{here}/../gnome-extension/compagnon@local/{name}", name)
+    z.write(f"{here}/../../LICENSE", "LICENSE")
 for folder, _, _ in os.walk(root): os.chmod(folder, 0o755)
 size = sum(os.path.getsize(os.path.join(d, f)) for d, _, files in os.walk(root) for f in files) // 1024
 
@@ -33,7 +36,7 @@ open(spec, "w", encoding="utf-8").write(f"""Name: compagnon
 Version: {version}
 Release: 1
 Summary: {ABOUT}
-License: MIT
+License: GPL-3.0-or-later
 %global debug_package %{{nil}}
 %global __strip /bin/true
 %description
