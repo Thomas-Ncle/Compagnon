@@ -1,6 +1,11 @@
 Un petit compagnon qui vit sur ton bureau : il marche, danse, dort, se pose sur les fenêtres et se laisse attraper à la souris.
 Quatre personnages originaux au choix : Boulon le robot, Pliou le renard en papier plié, Gribouille et Virgule les bonshommes bâtons.
 
+**Nouveautés de la 0.1.2**
+- Des gestes deux fois plus fluides, sur le bureau comme dans sa chambre, et des passages adoucis d'un geste à l'autre.
+- Un tour en fusée qui suit le rythme de ton écran.
+- Pendant la descente, clique sur le parachute pour le couper !
+
 | Système | Fichier | Installation |
 |---|---|---|
 | Ubuntu 24.04 et suivants, Debian 13 | `.deb` | `sudo apt install ./compagnon_*.deb` |
