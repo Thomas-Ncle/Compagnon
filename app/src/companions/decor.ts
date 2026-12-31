@@ -155,7 +155,7 @@ export function drawFlight(c: Ctx, who: Drawn, frame: number, blink: boolean, cl
 }
 
 /** Balancement au bout du parachute. */
-export const sway = (frame: number) => 250 + 24 * Math.sin((frame - 166) / 11) * (1 - Math.min(1, (frame - 166) / 134));
+const sway = (frame: number) => 250 + 24 * Math.sin((frame - 166) / 11) * (1 - Math.min(1, (frame - 166) / 134));
 
 /** Parachute coupé : la toile s'envole en se chiffonnant, lui tombe, s'aplatit, voit des étoiles, puis se relève. */
 function severed(c: Ctx, who: Drawn, frame: number, clock: number, cut: Cut): void {

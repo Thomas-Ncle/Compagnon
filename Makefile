@@ -75,7 +75,8 @@ macos: $(APP)/node_modules $(ICONE) ## Crée Compagnon-macos.zip, seulement sur 
 $(BIN):
 	@$(MAKE) --no-print-directory compiler
 
-lancer: $(BIN) ## Lance le compagnon sans l'installer
+lancer: $(BIN) ## Lance le compagnon sans l'installer, recompilé si le code a changé
+	@[ -z "$$(find $(APP)/src $(APP)/web $(APP)/src-tauri/src -type f -newer $(BIN) -print -quit)" ] || $(MAKE) --no-print-directory compiler
 	./$(BIN)
 
 installer: $(BIN) ## Installe le compagnon dans tes applications (sans mot de passe)

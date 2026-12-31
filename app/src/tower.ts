@@ -1,7 +1,6 @@
 // La grande attraction (une tour en fusée), dans une fenêtre provisoire autour du compagnon.
 import { every } from "./clock.ts";
 import type { Rect } from "./core/compagnon.ts";
-import { sway } from "./companions/decor.ts";
 import { descent, SPARK, SWITCH, Tower, TOWER_FPS } from "./core/tower.ts";
 import { load } from "./companions/index.ts";
 import type { Drawer } from "./player.ts";
@@ -11,6 +10,7 @@ import { emit, invoke, listen } from "./tauri.ts";
 
 const SIZE = { width: 700, height: 1200 }; // le bas de la fenêtre est le sol
 const CENTER = 250, BEFORE = 330; // Le compagnon dans le dessin, et place gardée derrière lui
+const STEP = 90; // palier de la zone cliquable du parachute
 const BUTTON: Rect = { left: 390, top: 1040, right: 475, bottom: 1130 }; // interrupteur, dans le dessin
 
 const canvas = document.querySelector("canvas")!;
@@ -85,17 +85,18 @@ async function start() {
 
   window.addEventListener("contextmenu", (e) => e.preventDefault());
   // Seuls l'interrupteur, puis le parachute reçoivent les clics.
-  canvas.addEventListener("click", () => {
-    if (!tower) return;
-    if (tower.waiting) tower.press();
-    else if (severable && tower.cut()) void sounds?.play("cris").catch(console.error);
+  canvas.addEventListener("click", () => tower?.press());
+  // Dès l'appui : la toile bouge, et le relâchement peut tomber à côté.
+  canvas.addEventListener("mousedown", (e) => {
+    if (e.button === 0 && severable && tower?.cut()) void sounds?.play("cris").catch(console.error);
   });
   /** Zone cliquable du moment, dans le dessin. */
   const target = (): Rect | null => {
     if (tower!.waiting) return BUTTON;
     if (!severable || !tower!.gliding) return null;
-    const x = sway(tower!.frame), y = descent(tower!.frame);
-    return { left: x - 84, top: y - 256, right: x + 84, bottom: y + 6 };
+    // Elle suit la descente par paliers : modifiée à chaque image, elle ferait perdre des clics.
+    const y = Math.floor(descent(tower!.frame) / STEP) * STEP;
+    return { left: CENTER - 110, top: y - 256, right: CENTER + 110, bottom: y + STEP + 6 };
   };
 
   // La logique et les sons gardent leurs 12 pas par seconde ; le dessin suit l'écran, sans dépasser 60 images par seconde.
