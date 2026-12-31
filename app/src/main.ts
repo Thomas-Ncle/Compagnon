@@ -152,6 +152,7 @@ async function start() {
   await Promise.all([room.init(), tower.init()]);
 
   let away = false; // personne devant l'écran
+  let moved = Date.now(); // dernier mouvement de souris vu ; le lancement compte pour un
   const apply = () => {
     sounds.enabled = settings.sound && quiet !== "sleep";
     sounds.volume = settings.volume;
@@ -161,7 +162,7 @@ async function start() {
     compagnon.mischief = settings.mischief;
     compagnon.size = settings.size;
     const hour = new Date().getHours();
-    const gone = seen.locked || (seen.idle > AWAY && !compagnon.music);
+    const gone = seen.locked || (seen.idle > AWAY && Date.now() - moved > AWAY && !compagnon.music);
     if (gone !== away) void emit("room:still", away = gone);
     const calm = away || quiet === "sleep" || (settings.night && (hour >= NIGHT.from || hour < NIGHT.to));
     if (calm && !compagnon.calm) compagnon.halt();
@@ -179,6 +180,7 @@ async function start() {
     if (now.locked) return void (seen.locked = true); // l'extension se tait alors : il garde ce qu'il savait
     seen = now;
     mouseStill = world.mouse?.x === seen.mouse?.x && world.mouse?.y === seen.mouse?.y;
+    if (!mouseStill) moved = Date.now();
     world.mouse = seen.mouse;
     world.windows = seen.windows;
     if (!seen.screens.length) seen.screens = [{ area: seen.area, full: false }];
